@@ -4,7 +4,7 @@
 # Evita copiar los secretos a opencode.json y mantiene una sola fuente de verdad.
 set -euo pipefail
 
-ENV_FILE="${HERMES_ENV:-$HOME/.hermes/.env}"
+ENV_FILE="${HERMES_ENV:-/home/gabo/.hermes/.env}"
 bin="${1:?falta el binario}"; shift
 
 for var in "$@"; do

@@ -201,6 +201,84 @@
       ],
       "enabled": true
     },
+    "gdrive": {
+      "type": "local",
+      "command": [
+        "/home/gabo/.config/opencode/mcp/google-mcp.sh",
+        "/home/gabo/.npm-global/bin/mcp-google-drive",
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
+        "GOOGLE_REFRESH_TOKEN"
+      ],
+      "environment": {
+        "PATH": "/home/gabo/.npm-global/bin:/usr/local/bin:/usr/bin:/bin"
+      },
+      "enabled": true
+    },
+    "gdocs": {
+      "type": "local",
+      "command": [
+        "/home/gabo/.config/opencode/mcp/google-mcp.sh",
+        "/home/gabo/.npm-global/bin/mcp-google-docs",
+        "GOOGLE_DOCS_CLIENT_ID",
+        "GOOGLE_DOCS_CLIENT_SECRET",
+        "GOOGLE_DOCS_REFRESH_TOKEN"
+      ],
+      "environment": {
+        "PATH": "/home/gabo/.npm-global/bin:/usr/local/bin:/usr/bin:/bin"
+      },
+      "enabled": true
+    },
+    "gsheets": {
+      "type": "local",
+      "command": [
+        "/home/gabo/.config/opencode/mcp/google-mcp.sh",
+        "/home/gabo/.npm-global/bin/mcp-google-sheets",
+        "GOOGLE_SHEETS_CLIENT_ID",
+        "GOOGLE_SHEETS_CLIENT_SECRET",
+        "GOOGLE_SHEETS_REFRESH_TOKEN"
+      ],
+      "environment": {
+        "PATH": "/home/gabo/.npm-global/bin:/usr/local/bin:/usr/bin:/bin"
+      },
+      "enabled": true
+    },
+    "gforms": {
+      "type": "local",
+      "command": [
+        "/home/gabo/.config/opencode/mcp/google-mcp.sh",
+        "/home/gabo/.npm-global/bin/mcp-google-forms",
+        "GOOGLE_FORMS_CLIENT_ID",
+        "GOOGLE_FORMS_CLIENT_SECRET",
+        "GOOGLE_FORMS_REFRESH_TOKEN"
+      ],
+      "environment": {
+        "PATH": "/home/gabo/.npm-global/bin:/usr/local/bin:/usr/bin:/bin"
+      },
+      "enabled": true
+    },
+    "gslides": {
+      "type": "local",
+      "command": [
+        "/home/gabo/.config/opencode/mcp/google-mcp.sh",
+        "/home/gabo/.npm-global/bin/mcp-google-slides",
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
+        "GOOGLE_REFRESH_TOKEN"
+      ],
+      "environment": {
+        "PATH": "/home/gabo/.npm-global/bin:/usr/local/bin:/usr/bin:/bin"
+      },
+      "enabled": true
+    },
+    "google-extra": {
+      "type": "local",
+      "command": [
+        "/usr/bin/python3",
+        "/home/gabo/.config/opencode/mcp/google-extra.py"
+      ],
+      "enabled": true
+    },
     "facebook": {
       "type": "local",
       "command": [

@@ -1561,9 +1561,9 @@ gateway:
 #
 platform_toolsets:
   cli: [hermes-cli]
-  telegram: [hermes-telegram, mikareno, gmail, study-platform, gdrive, gdocs, gsheets, gforms, gslides, genoffice, shopify, facebook, metaads]
+  telegram: [hermes-telegram, mikareno, gmail, study-platform, gdrive, gdocs, gsheets, gforms, gslides, genoffice, shopify, facebook, metaads, rea, freecad, blender, meta-official]
   discord: [hermes-discord]
-  whatsapp: [hermes-whatsapp, mikareno, gmail, study-platform, gdrive, gdocs, gsheets, gforms, gslides, genoffice, shopify, facebook, metaads]
+  whatsapp: [hermes-whatsapp, mikareno, gmail, study-platform, gdrive, gdocs, gsheets, gforms, gslides, genoffice, shopify, facebook, metaads, rea, freecad, blender, meta-official]
   slack: [hermes-slack]
   signal: [hermes-signal]
   qqbot: [hermes-qqbot]
@@ -2610,6 +2610,32 @@ mcp_servers:
   metaads:
     command: bash
     args: ["/home/gabo/meta-ads-mcp-server/run.sh"]
+  rea:
+    command: /home/gabo/.npm-global/bin/rea
+    args: ["mcp"]
+    env:
+      JAVA_HOME: "/home/gabo/jdk-21"
+      GHIDRA_INSTALL_DIR: "/home/gabo/ghidra-tmp/ghidra_12.1.4_PUBLIC"
+      REA_JADX_MCP_JAR: "/home/gabo/.local/jadx/jadx-headless-mcp-0.7.1-all.jar"
+      REA_APKTOOL_JAR: "/home/gabo/.local/apktool/apktool_2.9.3.jar"
+      PATH: "/home/gabo/jdk-21/bin:/home/gabo/.local/android/platform-tools:/home/gabo/.local/bin:/home/gabo/.npm-global/bin:/usr/local/bin:/usr/bin:/bin"
+      PYTHONPATH: "/home/gabo/.local/lib/python3.14/site-packages"
+      REA_KUNA_COMMAND: "/home/gabo/.local/kuna/kuna-v1.992-linux-x86_64/kuna"
+      HOPPER_LAUNCHER_PATH: "/home/gabo/.local/hopper/bin/Hopper"
+  freecad:
+    command: /bin/bash
+    args: ["-c", "exec /home/gabo/.local/share/freecad-mcp/.venv/bin/freecad-mcp --freecadcmd /home/gabo/.local/bin/freecadcmd 2>/dev/null"]
+    env:
+      FREECAD_PATH: "/home/gabo/.local/opt/freecad-1.1.4/usr/bin/freecad"
+      FREECADCMD: "/home/gabo/.local/opt/freecad-1.1.4/usr/bin/freecadcmd"
+      PATH: "/home/gabo/.local/bin:/home/gabo/.local/share/freecad-mcp/.venv/bin:/usr/local/bin:/usr/bin:/bin"
+  blender:
+    command: /home/gabo/.local/bin/blender-mcp
+  meta-official:
+    url: "https://mcp.facebook.com/ads"
+    headers:
+      Authorization: "Bearer ${META_MCP_TOKEN}"
+    connect_timeout: 30
 tts:
   provider: edge
   edge:
