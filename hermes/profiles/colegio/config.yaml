@@ -1479,9 +1479,9 @@ gateway:
   trust_recent_files_seconds: 600
 platform_toolsets:
   cli: [hermes-cli]
-  telegram: [mikareno, study-platform, web, todo, genoffice]
+  telegram: [mikareno, study-platform, web, todo, genoffice, gmail, gdrive, gdocs, gsheets, gforms, gslides, shopify, facebook, metaads]
   discord: [hermes-discord]
-  whatsapp: [mikareno, study-platform, web, todo, genoffice]
+  whatsapp: [mikareno, study-platform, web, todo, genoffice, gmail, gdrive, gdocs, gsheets, gforms, gslides, shopify, facebook, metaads]
   slack: [hermes-slack]
   signal: [hermes-signal]
   qqbot: [hermes-qqbot]

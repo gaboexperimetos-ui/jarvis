@@ -190,6 +190,17 @@
         "PATH": "/usr/local/bin:/usr/bin:/bin"
       }
     },
+    "gmail": {
+      "type": "local",
+      "command": [
+        "/home/gabo/.config/opencode/mcp/google-mcp.sh",
+        "/home/gabo/.npm-global/bin/mcp-google-gmail",
+        "GOOGLE_GMAIL_CLIENT_ID",
+        "GOOGLE_GMAIL_CLIENT_SECRET",
+        "GOOGLE_GMAIL_REFRESH_TOKEN"
+      ],
+      "enabled": true
+    },
     "facebook": {
       "type": "local",
       "command": [
