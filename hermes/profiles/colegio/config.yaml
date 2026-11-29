@@ -2541,6 +2541,12 @@ auxiliary:
     provider: openrouter
     model: nvidia/nemotron-3.5-super-vl:free
     timeout: 60
+  goal_judge:
+    provider: llamacpp
+    model: deepseek-v4pro
+    base_url: "http://127.0.0.1:8004/v1"
+    api_key: sk-local
+    timeout: 60
 wake_word:
   enabled: false
   provider: sherpa
