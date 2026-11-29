@@ -1,0 +1,16 @@
+{
+  "id": "20261129-034708-pre-update",
+  "timestamp": "20261129-034708",
+  "label": "pre-update",
+  "file_count": 5,
+  "total_size": 739448,
+  "files": {
+    "state.db": 503808,
+    "config.yaml": 135587,
+    ".env": 30421,
+    "cron/executions.db": 24576,
+    "projects.db": 45056
+  },
+  "failed_dbs": [],
+  "oversized_skipped": []
+}

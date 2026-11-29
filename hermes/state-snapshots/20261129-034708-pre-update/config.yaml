@@ -71,6 +71,7 @@ plugins:
   enabled:
     - escalado-local
     - whatsapp-triage
+    - vault-memory
   # Margen para que el plugin de escalado consulte al modelo local y devuelva
   # su respuesta antes de que el hook se abandone (segundos).
   hook_callback_timeout: 200
@@ -86,7 +87,7 @@ model:
   # Cerebro LOCAL (llama.cpp, 0 EUR, privado). Verificado 2026-11-23: SI hace
   # function calling (tool_calls) y soporta el bucle tool->respuesta con streaming.
   # OpenRouter free queda como respaldo en fallback_providers.
-  default: "deepseek-v4pro"
+  default: "baidu/ernie-5.5-flash-preview:free"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
@@ -118,11 +119,11 @@ model:
   #   It works with both no-auth and auth-enabled server modes.
   #
   # Can also be overridden for a single invocation with the --provider flag.
-  provider: "llamacpp"
+  provider: "openrouter"
 
   # Router local llama.cpp (OpenAI-compatible). Clave dummy: el router no la exige.
   api_key: "sk-local"
-  base_url: "http://127.0.0.1:8004/v1"
+  base_url: "https://openrouter.ai/api/v1"
   # Contexto real del router: 204800; dejamos margen para generacion.
   context_length: 131072
 
@@ -1462,7 +1463,17 @@ gateway:
   write_sessions_json: true
   multiplex_profiles: true
   auto_multiplex_migration: true
-  profile_routes: []
+  profile_routes:
+    # Grupo de 10mo B (colegio) -> perfil escolar aislado.
+    - name: 10mo-b
+      platform: whatsapp
+      chat_id: "120363413655061253@g.us"
+      profile: colegio
+    # Grupo de padres y madres de 10mo -> mismo perfil escolar.
+    - name: 10mo-padres
+      platform: whatsapp
+      chat_id: "593999781366-1513089963@g.us"
+      profile: colegio
   scale_to_zero:
     idle_timeout_minutes: 2
   restart_loop_guard:
@@ -1550,7 +1561,7 @@ gateway:
 #
 platform_toolsets:
   cli: [hermes-cli]
-  telegram: [hermes-telegram]
+  telegram: [hermes-telegram, mikareno, gmail, study-platform]
   discord: [hermes-discord]
   whatsapp: [hermes-whatsapp]
   slack: [hermes-slack]
@@ -2095,7 +2106,7 @@ display:
   # Requested results, approvals, clarifications and command outcomes are never
   # hidden, and nothing is removed from the logs. Per-platform override under
   # display.platforms.<platform>.suppress_warning_notifications.
-  suppress_warning_notifications: false
+  suppress_warning_notifications: true
 
   # Gateway-only long-running status heartbeats.
   # When false, the platform does not receive periodic "⏳ Working — N min"
@@ -2602,7 +2613,7 @@ mcp_servers:
 tts:
   provider: edge
   edge:
-    voice: es-EC-LuisNeural
+    voice: es-ES-AlvaroNeural
 voice:
   auto_tts: false
   auto_tts_mode: voice_only
@@ -2612,3 +2623,16 @@ auxiliary:
     provider: openrouter
     model: nvidia/nemotron-3.5-super-vl:free
     timeout: 60
+wake_word:
+  enabled: false
+  provider: sherpa
+  phrase: hey jarvis
+  sensitivity: 0.6
+  surface: auto
+  start_new_session: true
+
+# Avisos de ciclo de vida: silenciar el «♻️ Gateway online/restarted» en Telegram
+# (cada reinicio del gateway enviaba un mensaje extra al chat).
+platforms:
+  telegram:
+    gateway_restart_notification: false
