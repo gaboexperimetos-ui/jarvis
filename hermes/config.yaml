@@ -1561,9 +1561,9 @@ gateway:
 #
 platform_toolsets:
   cli: [hermes-cli]
-  telegram: [hermes-telegram, mikareno, gmail, study-platform]
+  telegram: [hermes-telegram, mikareno, gmail, study-platform, gdrive, gdocs, gsheets, gforms, gslides, genoffice, shopify, facebook, metaads]
   discord: [hermes-discord]
-  whatsapp: [hermes-whatsapp]
+  whatsapp: [hermes-whatsapp, mikareno, gmail, study-platform, gdrive, gdocs, gsheets, gforms, gslides, genoffice, shopify, facebook, metaads]
   slack: [hermes-slack]
   signal: [hermes-signal]
   qqbot: [hermes-qqbot]
