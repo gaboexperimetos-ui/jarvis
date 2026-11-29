@@ -1479,9 +1479,9 @@ gateway:
   trust_recent_files_seconds: 600
 platform_toolsets:
   cli: [hermes-cli]
-  telegram: [mikareno, study-platform, web, todo, genoffice, gmail, gdrive, gdocs, gsheets, gforms, gslides, shopify, facebook, metaads, rea, freecad, blender, meta-official]
+  telegram: [mikareno, study-platform, web, todo, genoffice, gmail, gdrive, gdocs, gsheets, gforms, gslides, shopify, facebook, metaads, rea, freecad, blender, meta-official, google-extra]
   discord: [hermes-discord]
-  whatsapp: [mikareno, study-platform, web, todo, genoffice, gmail, gdrive, gdocs, gsheets, gforms, gslides, shopify, facebook, metaads, rea, freecad, blender, meta-official]
+  whatsapp: [mikareno, study-platform, web, todo, genoffice, gmail, gdrive, gdocs, gsheets, gforms, gslides, shopify, facebook, metaads, rea, freecad, blender, meta-official, google-extra]
   slack: [hermes-slack]
   signal: [hermes-signal]
   qqbot: [hermes-qqbot]
@@ -2554,6 +2554,11 @@ mcp_servers:
     headers:
       Authorization: "Bearer ${META_MCP_TOKEN}"
     connect_timeout: 30
+  google-extra:
+    command: /usr/bin/python3
+    args: ["/home/gabo/.config/opencode/mcp/google-extra.py"]
+    env:
+      HERMES_ENV: "/home/gabo/.hermes/profiles/colegio/.env"
 tts:
   provider: edge
   edge:
