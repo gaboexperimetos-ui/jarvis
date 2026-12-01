@@ -32,6 +32,9 @@ def main() -> int:
             def apply(self, wav, **kw):
                 return wav
 
+            def apply_watermark(self, wav, **kw):
+                return wav
+
             def get_watermark(self, *a, **kw):
                 return None
 
