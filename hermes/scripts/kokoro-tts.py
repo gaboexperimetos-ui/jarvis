@@ -42,15 +42,20 @@ def main() -> int:
 
     from kokoro_onnx import Kokoro
 
+    import numpy as np
+
     k = Kokoro(str(ONNX), str(VOICES))
     samples, sr = k.create(a.text, voice=a.voice, speed=a.speed, lang="es")
+    samples = np.asarray(samples, dtype=np.float32)
+    peak = float(np.max(np.abs(samples))) or 1.0
+    pcm = (np.clip(samples / max(peak, 0.99), -1.0, 1.0) * 32767.0).astype("<i2")
     out = Path(a.out).expanduser()
     out.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(out), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(sr)
-        w.writeframes(samples.tobytes())
+        w.writeframes(pcm.tobytes())
     print(f"{out} · {sr} Hz · {len(samples)/sr:.1f}s")
     return 0
 

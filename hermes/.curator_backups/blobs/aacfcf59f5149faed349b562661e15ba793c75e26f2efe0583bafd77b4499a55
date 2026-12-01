@@ -1,0 +1,66 @@
+---
+name: local-text-to-speech
+description: "Voz neuronal local para Hermes (Kokoro), sin nube."
+version: 0.1.0
+author: Hermes Agent
+license: MIT
+platforms: [linux]
+metadata:
+  hermes:
+    tags: [tts, voz, kokoro, local, neural, edge, telegram]
+    category: productivity
+    requires_toolsets: [terminal]
+---
+
+# Texto a voz local (Kokoro) para Hermes
+
+Sustituye el TTS Edge (robótico por diseño) por una voz neuronal local y gratuita que corre en la RTX 3060 / CPU sin salir del equipo. El usuario elige la voz escuchando, no por suponer.
+
+## When to Use (cuándo usarlo)
+
+- El usuario dice que la voz actual suena robotizada o quiere otra voz.
+- Se va a cambiar la voz por defecto de Hermes (`tts.edge.voice` en `config.yaml`).
+- Se quiere probar una voz nueva antes de dejarla activa.
+
+## Regla de oro
+
+Nunca dejes una voz activa sin que el usuario la haya escuchado. Genera un WAV de prueba, envíalo por Telegram (`hermes send -t telegram -q "MEDIA:<ruta>"`) y confirma con el usuario antes de escribir el config.
+
+## Procedimiento
+
+1. **Entorno.** Crea un venv de Python 3.12 con `uv` y instala `kokoro-onnx` y `soundfile`. No uses `torch` (no hace falta y pesa VRAM que necesita el modelo local).
+   ```
+   uv venv --python 3.12 ~/.venvs/tts
+   uv pip install --python ~/.venvs/tts/bin/python kokoro-onnx soundfile
+   ```
+2. **Modelos.** Descarga `kokoro-v1.0.onnx` y `voices-v1.0.bin` a `~/.local/share/kokoro/`. Son ~325 MB y ~28 MB; descárdalos una vez.
+3. **Voces disponibles.** Ejecuta `kokoro-tts.py --list` para ver las voces en español (ef_dora, em_alex, em_santa...).
+4. **Muestras.** Genera un WAV por voz candidata:
+   ```
+   ~/.venvs/tts/bin/python ~/.hermes/scripts/kokoro-tts.py "<texto de prueba>" -o ~/voice-memos/kokoro-<voz>.wav -v <voz>
+   ```
+5. **Prueba de usuario.** Envía cada muestra a Telegram y deja que el usuario elija:
+   ```
+   hermes send -t telegram -q "MEDIA:~/voice-memos/kokoro-<voz>.wav"
+   ```
+6. **Activar.** Una vez el usuario elige, deja esa voz como la que usará Hermes para sus respuestas de voz (configura `tts.edge.voice` en `~/.hermes/config.yaml` o conecta Kokoro al pipeline de TTS de Hermes).
+
+## Pitfalls
+
+- **Edge TTS es robotizado por diseño.** No insistas en seguir usándolo si el usuario se queja; cambia a una neuronal local en vez de buscar otra voz de Edge.
+- **`lang` del fonemizador debe ser `"es"`, no el prefijo de la voz (`"ef"`/`"em"` falla).** phonemizer no reconoce códigos de voz como idioma.
+- **Kokoro devuelve WAV mono a 24 000 Hz.** Eso es correcto; no lo conviertas a estéreo salvo que el destino lo exija.
+- **El modelo pesa ~325 MB.** Descárgalo con conexión estable y no lo borres tras usarlo; se reusa en cada prueba.
+- **No instales `torch` solo para TTS.** Kokoro-ONNX corre sin él y ahorra VRAM al modelo local de Hermes.
+
+## Soporte
+
+- `scripts/kokoro-tts.py` — generador de WAV reutilizable (texto, voz, velocidad, salida).
+- `references/voices.md` — tabla de voces en español con género y carácter.
+
+## Verificación
+
+- [ ] El venv importa `kokoro_onnx` y `soundfile` sin error.
+- [ ] `kokoro-tts.py --list` imprime las voces en español.
+- [ ] Se generó al menos un WAV y se escuchó por Telegram antes de activar la voz.
+- [ ] El usuario confirmó cuál voz queda por defecto.

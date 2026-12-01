@@ -1,0 +1,9 @@
+# Voces en español de Kokoro v1.0
+
+| Voz | Género | Carácter |
+|---|---|---|
+| ef_dora | mujer | suave |
+| em_alex | hombre | grave |
+| em_santa | hombre | cálido |
+
+Todas usan `lang="es"`. Genera una muestra con `kokoro-tts.py -v <voz>` y envíala por Telegram antes de dejarla como predeterminada.
