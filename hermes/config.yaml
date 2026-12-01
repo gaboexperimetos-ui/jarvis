@@ -2640,9 +2640,12 @@ mcp_servers:
     command: /usr/bin/python3
     args: ["/home/gabo/.config/opencode/mcp/google-extra.py"]
 tts:
-  provider: edge
-  edge:
-    voice: es-ES-AlvaroNeural
+  provider: piper
+  keep_warm_seconds: 60
+  piper:
+    voice: es_ES-davefx-medium
+    voices_dir: /home/gabo/.local/share/piper
+    length_scale: 1.0
 voice:
   auto_tts: false
   auto_tts_mode: voice_only
