@@ -9,3 +9,5 @@
 - Inspiron = servidor 24/7 (vive el agente). asus-tuf = RTX 3060.
 - Telegram @Plablobot, DM privado. Quiere acción sin preguntar, todas las notificaciones.
 - Estilo: directo, sin relleno. Pregunta corta → respuesta corta. No repetir.
+§
+- Voz: prefiere masculina grave, estilo JARVIS; rechaza voces robóticas y femeninas.

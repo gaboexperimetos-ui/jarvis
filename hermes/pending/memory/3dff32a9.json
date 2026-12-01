@@ -1,0 +1,20 @@
+{
+  "id": "3dff32a9",
+  "subsystem": "memory",
+  "action": "batch",
+  "summary": "background review consolidation (batch on memory): - patch span 'STT audio: Groq `whisper-large-v3-turbo` (0 €). TTS: `es-EC-LuisNeural`.' -> 'STT audio: Groq `whisper-large-v3-turbo` (0 €). TTS: Pipe",
+  "origin": "background_review",
+  "created_at": 1796168020.4862354,
+  "payload": {
+    "action": "batch",
+    "target": "memory",
+    "operations": [
+      {
+        "action": "patch",
+        "content": "STT audio: Groq `whisper-large-v3-turbo` (0 €). TTS: Piper `es_ES-davefx-medium` (CPU).",
+        "old_text": "STT audio: Groq `whisper-large-v3-turbo` (0 €). TTS: `es-EC-LuisNeural`.",
+        "matched_entry": "# MEMORY.md — notas del agente sobre este entorno\n\n## Máquina (verificada 2026-11-23)\n- Host `asus-tuf`, usuario `gabo`, Linux. Workspace `/home/gabo`.\n- GPU RTX 3060 Laptop 6 GB; RAM 14 GB (no cargar dos modelos grandes a la vez).\n- Router llama.cpp local en `127.0.0.1:8004` (modelo `deepseek-v4pro`, alias `chat`).\n- Zona horaria America/Lima (UTC-5). No suspende.\n\n## Proyectos en disco (`/home/gabo`)\n- `proyectos/styp` — NOVA: centro de control Zig, servicio `study-platform` en :3100. BD `data/app.db` (fuente de verdad). Espejo `.md` en `notes/`.\n- `SegundoCerebro` — vault Obsidian (notas personales, no borrar sin permiso).\n- Repos GitHub `gaboexperimetos-ui`: automaticaion-bida, CyberHex, mikareno-mcp.\n\n## Servicios systemd (usuario)\n- `hermes-gateway` (el agente), `study-platform` (NOVA :3100).\n- `mikareno-mcp`, `genoffice-mcp`, `freellmapi`, etc. Todos `enabled` + `Linger=yes`.\n\n## Herramientas del agente (MCP, verificadas)\n- `mikareno` (33 tools): notas, tareas, calendario, mensajes, asistencia, perfil.\n- `study-platform` (33 tools): `search_notes`, `get_note`, `create_note`, `note_update`, `note_delete`, `calendar_add`, `calendar_list`; URL MCP `127.0.0.1:3100/mcp`.\n- Terminal local: acceso a disco, servicios, red, git.\n- STT audio: Groq `whisper-large-v3-turbo` (0 €). TTS: `es-EC-LuisNeural`.\n\n## Cerebro y automatización (2026-11-23)\n- Cerebro: local `deepseek-v4pro` (:8004, sin censura, privado). Papel: preguntas sensibles y código ligero; NO tareas pesadas ni cadenas largas de tools. Cloud solo de respaldo si el local falla, nunca para datos sensibles.\n- Automatización: scripts deterministas + timers systemd. `wa-10mo-hourly.timer` resume chats de 10mo cada hora; el plugin `whatsapp-triage` manda lo importante a NOVA (:3100) y a Telegram (DM 8684041897).\n- Arreglos: `mcp-google-slides` con `DOTENV_CONFIG_QUIET=true` (su banner rompía el JSON-RPC); plugin triage corregido (URL 3917→3100, tags como array, clave `STUDY_PLATFORM_MCP_KEY`).\n\n## Convenciones\n- Responder en español, de usted, breve. No repetir el rollo.\n- Verificar el estado real de la máquina antes de afirmar nada.\n- No escribir a terceros sin pedido explícito."
+      }
+    ]
+  }
+}
