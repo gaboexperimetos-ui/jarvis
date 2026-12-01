@@ -169,6 +169,17 @@ def nova_add(title: str, body: str) -> bool:
         return False
 
 
+def _fecha(local, now):
+    dias = (local.date() - now.date()).days
+    if dias == 0:
+        return "hoy"
+    if dias == 1:
+        return "mañana"
+    if dias == -1:
+        return "ayer"
+    return f"el {DIAS[local.weekday()]} {local.day} {MESES[local.month-1]}"
+
+
 def main() -> int:
     dry = "--dry-run" in sys.argv
     now = datetime.now(LOCAL_TZ)
@@ -186,19 +197,19 @@ def main() -> int:
                     f"Pendiente de entregar. Vence: {r['local'] or 'sin fecha'}. Estado: {r['estado']}"):
             nuevos += 1
 
-    parts = [f"Tareas · {DIAS[now.weekday()]} {now.day} {MESES[now.month-1]}"]
+    parts = [f"Buen día, señor. {DIAS[now.weekday()]} {now.day} {MESES[now.month-1]}."]
     if pendientes:
-        parts.append(f"\nPENDIENTES ({len(pendientes)}):")
+        partes = []
         for r in pendientes:
-            vence = f" — vence {DIAS[r['local'].weekday()]} {r['local'].day} {MESES[r['local'].month-1]}" if r["local"] else ""
-            parts.append(f"• {r['curso']}: {r['titulo']}{vence}")
+            vence = f", {_fecha(r['local'], now)}" if r["local"] else ""
+            partes.append(f"{r['curso']}: {r['titulo']}{vence}")
+        parts.append("\n".join(partes))
     else:
-        parts.append("\nSin pendientes. Todo entregado.")
+        parts.append("Nada pendiente, todo entregado.")
     if hechos:
-        parts.append(f"\nYA HECHAS ({len(hechos)}):")
-        for r in hechos:
-            parts.append(f"• {r['curso']}: {r['titulo']}")
-    parts.append(f"\nNOVA: {nuevos} tarea(s) nueva(s) en el inbox.")
+        parts.append("Ya está: " + ", ".join(r["titulo"] for r in hechos[:3]))
+    if nuevos:
+        parts.append(f"Dejé {nuevos} en NOVA.")
 
     text = "\n".join(parts)
     print(text)
