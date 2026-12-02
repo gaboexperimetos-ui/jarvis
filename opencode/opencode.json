@@ -1354,32 +1354,6 @@
           },
           "releaseDate": "2026-10-15"
         },
-        "particle-ai/particle-1:free": {
-          "name": "Particle AI: Particle-1 (free)",
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
-            "reasoning": {
-              "supported": true,
-              "toggle": true
-            }
-          },
-          "limit": {
-            "context": 1048576,
-            "output": 943718
-          },
-          "cost": {
-            "input": 0,
-            "output": 0
-          },
-          "releaseDate": "2026-10-28"
-        },
         "recursive/flint-v1.0:free": {
           "name": "Recursive: Flint (free)",
           "capabilities": {
@@ -1404,6 +1378,27 @@
             "output": 0
           },
           "releaseDate": "2026-10-21"
+        },
+        "scaledown/toolcall:free": {
+          "name": "ScaleDown: Toolcall (free)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 900000
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "releaseDate": "2026-12-01"
         },
         "openrouter/free": {
           "name": "Free Models Router",
