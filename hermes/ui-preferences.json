@@ -1,14 +1,14 @@
 {
   "version": 1,
   "generation": "463b8e44d04ddb95",
-  "revision": 15,
+  "revision": 16,
   "values": {
     "hermes.desktop.showAllProfiles": "true",
     "hermes.desktop.model-presets": "{\"openrouter::baidu/ernie-5.5-flash-preview:free\":{\"effort\":\"minimal\"}}",
     "hermes.desktop.collapsed-providers": "[\"openrouter\"]",
-    "hermes.desktop.tips.last.v1": "command-palette",
-    "hermes.desktop.tips.shownAt.v1": "{\"new-session\":1795723730597,\"skills\":1795801341434,\"messaging\":1795892333202,\"artifacts\":1795922363172,\"cron\":1795965238325,\"command-palette\":1796162878291}",
-    "hermes.desktop.tips.next.v1": "1796184478292",
+    "hermes.desktop.tips.last.v1": "profiles",
+    "hermes.desktop.tips.shownAt.v1": "{\"new-session\":1795723730597,\"skills\":1795801341434,\"messaging\":1795892333202,\"artifacts\":1795922363172,\"cron\":1795965238325,\"command-palette\":1796162878291,\"profiles\":1796250875814}",
+    "hermes.desktop.tips.next.v1": "1796272475814",
     "hermes.desktop.panesFlipped": "false"
   }
 }

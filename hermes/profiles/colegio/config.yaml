@@ -85,7 +85,7 @@ model:
   # Cerebro LOCAL (llama.cpp, 0 EUR, privado). Verificado 2026-11-23: SI hace
   # function calling (tool_calls) y soporta el bucle tool->respuesta con streaming.
   # OpenRouter free queda como respaldo en fallback_providers.
-  default: "deepseek-v4pro"
+  default: "bonsai-9b"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
@@ -122,8 +122,8 @@ model:
   # Router local llama.cpp (OpenAI-compatible). Clave dummy: el router no la exige.
   api_key: "sk-local"
   base_url: "http://127.0.0.1:8004/v1"
-  # Contexto real del router: 204800; dejamos margen para generacion.
-  context_length: 131072
+  # Contexto real del router: 262144; dejamos margen para generacion.
+  context_length: 262144
 
   # Stream API responses from the provider (default: true). The agent core
   # prefers streaming for every turn — subagents included — for liveness
@@ -2574,7 +2574,7 @@ auxiliary:
     timeout: 60
   goal_judge:
     provider: llamacpp
-    model: deepseek-v4pro
+    model: bonsai-9b
     base_url: "http://127.0.0.1:8004/v1"
     api_key: sk-local
     timeout: 60

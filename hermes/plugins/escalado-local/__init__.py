@@ -2,7 +2,7 @@
 
 El modelo principal (OpenRouter free) orquesta y responde lo normal. Si su
 respuesta es una negativa, este plugin reenvía la misma petición al modelo
-local de llama.cpp (``deepseek-v4pro`` en 127.0.0.1:8004) y entrega esa
+local de llama.cpp (``bonsai-9b`` en 127.0.0.1:8004) y entrega esa
 respuesta en lugar de la negativa.
 
 - ``pre_llm_call``: guarda el mensaje del usuario y el historial reciente por turno.
@@ -26,7 +26,7 @@ from typing import Any, Dict, List, Optional
 logger = logging.getLogger(__name__)
 
 LOCAL_URL = "http://127.0.0.1:8004/v1/chat/completions"
-LOCAL_MODEL = "deepseek-v4pro"
+LOCAL_MODEL = "bonsai-9b"
 LOCAL_KEY = "sk-local"
 LOCAL_TIMEOUT = 170.0
 

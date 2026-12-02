@@ -3,7 +3,7 @@
 ## Máquina (verificada 2026-11-23)
 - Host `asus-tuf`, usuario `gabo`, Linux. Workspace `/home/gabo`.
 - GPU RTX 3060 Laptop 6 GB; RAM 14 GB (no cargar dos modelos grandes a la vez).
-- Router llama.cpp local en `127.0.0.1:8004` (modelo `deepseek-v4pro`, alias `chat`).
+- Router llama.cpp local en `127.0.0.1:8004` (modelo `bonsai-9b`, alias `bonsai`).
 - Zona horaria America/Lima (UTC-5). No suspende.
 
 ## Proyectos en disco (`/home/gabo`)
@@ -22,7 +22,7 @@
 - STT audio: Groq `whisper-large-v3-turbo` (0 €). TTS: `es-EC-LuisNeural`.
 
 ## Cerebro y automatización (2026-11-23)
-- Cerebro: local `deepseek-v4pro` (:8004, sin censura, privado). Papel: preguntas sensibles y código ligero; NO tareas pesadas ni cadenas largas de tools. Cloud solo de respaldo si el local falla, nunca para datos sensibles.
+- Cerebro: local `bonsai-9b` (:8004, sin censura, privado). Papel: preguntas sensibles y código ligero; NO tareas pesadas ni cadenas largas de tools. Cloud solo de respaldo si el local falla, nunca para datos sensibles.
 - Automatización: scripts deterministas + timers systemd. `wa-10mo-hourly.timer` resume chats de 10mo cada hora; el plugin `whatsapp-triage` manda lo importante a NOVA (:3100) y a Telegram (DM 8684041897).
 - Arreglos: `mcp-google-slides` con `DOTENV_CONFIG_QUIET=true` (su banner rompía el JSON-RPC); plugin triage corregido (URL 3917→3100, tags como array, clave `STUDY_PLATFORM_MCP_KEY`).
 
