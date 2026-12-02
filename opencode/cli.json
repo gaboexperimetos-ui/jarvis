@@ -22,7 +22,7 @@
       "options": {
         "judge": {
           "providerID": "local",
-          "id": "deepseek-v4pro"
+          "id": "bonsai-9b"
         },
         "maxTurns": 500,
         "stallTurns": 8,

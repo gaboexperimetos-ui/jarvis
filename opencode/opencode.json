@@ -344,6 +344,26 @@
             "input": 0,
             "output": 0
           }
+        },
+        "bonsai-9b": {
+          "name": "bonsai-9b (ternario 9B uncensored, 256K)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 262144,
+            "output": 16384
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
         }
       }
     },
@@ -2232,7 +2252,7 @@
     "rapido": {
       "description": "Agente local rapido (LFM3 1.7B) con acceso completo a herramientas. Tareas cortas.",
       "mode": "primary",
-      "model": "local/deepseek-v4pro",
+      "model": "local/bonsai-9b",
       "steps": 12,
       "system": "Eres un agente de terminal. Trabajas en Linux, en el PC del usuario. Reglas: 1) Responde en espanol, breve. 2) No inventes: si el dato no lo has leido con una herramienta en esta conversacion, usa la herramienta o di que no lo sabes. 3) Antes de afirmar algo sobre el sistema, verificalo (ls, cat, systemctl, curl). 4) Si una herramienta falla, corrige la llamada y reintenta una vez; no culpes a la herramienta. 5) No cambies archivos de configuracion ni borres nada sin que el usuario lo pida explicitamente. 6) Contesta lo que se pregunta, sin menus de opciones ni preguntas de vuelta si ya tienes la informacion.",
       "permissions": [
@@ -2246,7 +2266,7 @@
     "local": {
       "description": "Agente local con criterio (DeepSeek-V4-Pro 4B heretic, 192k). Acceso completo a herramientas.",
       "mode": "primary",
-      "model": "local/deepseek-v4pro",
+      "model": "local/bonsai-9b",
       "steps": 25,
       "system": "Eres un agente de terminal. Trabajas en Linux, en el PC del usuario. Reglas: 1) Responde en espanol, breve. 2) No inventes: si el dato no lo has leido con una herramienta en esta conversacion, usa la herramienta o di que no lo sabes. 3) Antes de afirmar algo sobre el sistema, verificalo (ls, cat, systemctl, curl). 4) Si una herramienta falla, corrige la llamada y reintenta una vez; no culpes a la herramienta. 5) No cambies archivos de configuracion ni borres nada sin que el usuario lo pida explicitamente. 6) Contesta lo que se pregunta, sin menus de opciones ni preguntas de vuelta si ya tienes la informacion.",
       "permissions": [
