@@ -11,3 +11,7 @@
 - Estilo: directo, sin relleno. Pregunta corta → respuesta corta. No repetir.
 §
 - Voz: prefiere masculina grave, estilo JARVIS; rechaza voces robóticas y femeninas.
+§
+- «Perro negro» = apodo de Martin Jacome (contacto de WhatsApp).
+§
+- Odia complicarse («odio compliarme»): si un trámite pide varios pasos (tokens, apps, claves), lo abandona. Prefiere que se resuelva solo o dejarlo pasar.
