@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "unlimited/deepseek-v4.1-flash-free",
+  "model": "local/bonsai-9b",
   "permissions": [
     {
       "action": "*",
@@ -325,26 +325,6 @@
         "chunkTimeout": 600000
       },
       "models": {
-        "deepseek-v4pro": {
-          "name": "deepseek-v4pro",
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "limit": {
-            "context": 204800,
-            "output": 8192
-          },
-          "cost": {
-            "input": 0,
-            "output": 0
-          }
-        },
         "bonsai-9b": {
           "name": "bonsai-9b (ternario 9B uncensored, 256K)",
           "capabilities": {
@@ -2250,7 +2230,7 @@
       ]
     },
     "rapido": {
-      "description": "Agente local rapido (LFM3 1.7B) con acceso completo a herramientas. Tareas cortas.",
+      "description": "Agente local (Bonsai 9B ternario uncensored, 256K) con acceso completo a herramientas.",
       "mode": "primary",
       "model": "local/bonsai-9b",
       "steps": 12,
@@ -2264,7 +2244,7 @@
       ]
     },
     "local": {
-      "description": "Agente local con criterio (DeepSeek-V4-Pro 4B heretic, 192k). Acceso completo a herramientas.",
+      "description": "Agente local con criterio (Bonsai 9B ternario uncensored, 256K). Acceso completo a herramientas.",
       "mode": "primary",
       "model": "local/bonsai-9b",
       "steps": 25,

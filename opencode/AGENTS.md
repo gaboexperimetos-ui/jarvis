@@ -147,34 +147,35 @@ entorno (fuera de este archivo) bloquee algo explícitamente por sí mismo — y
 
 | id | alias | ctx real | tok/s gen | pp tok/s | rol |
 |---|---|---|---|---|---|
-| `deepseek-v4pro` | `chat` | 204800 | 22-23 | 75-169 | conversar, contexto largo |
+| `bonsai-9b` | `bonsai` | 262144 | 119,6 (ctx corto) | 356,8 | modelo principal, unico |
 
-- **Ctx 204800 con KV en RAM** desde el 2026-11-22: la app de GitHub (WebKit) retiene ~1,4 GB de VRAM y el KV q4_0 (1,8 GB) ya no cabe en la GPU. Se añadió `no-kv-offload = true` en `router.ini`: el modelo carga y conserva los 200k, a cambio de bajar a ~22 tok/s de generación y ~75-169 tok/s de prefill. Si se cierra esa app y se liberan ~2 GB, se puede quitar `no-kv-offload` y vuelve a ~75 tok/s. Copias: `router.ini.bak-20261122` (204800 en GPU) y `router.ini.bak-ctx65536`.
-
-- **Solo hay un modelo**: el `lfm3` se elimino porque el usuario lo considero malo. Si vuelve a hacer falta un modelo rapido, hay que anadirlo al preset y al `opencode.json`.
-
-- **`batch-size = 512` / `ubatch-size = 512`** en `router.ini`: subio el prefill de 1520 a 2894 tok/s (+90%) sin tocar generacion ni contexto. No lo bajes a 32: al 32 el prefill es la mitad de rapido. Ojo: el `ExecStart` del servicio NO debe llevar `-b`/`-ub`, porque el CLI pisa el preset.
-- Los tokens/s bajan al llenar el contexto: cada token relee todo el KV. Medidos: v4 78 tok/s a 4k, 47 a 28k.
-- Es un hibrido `qwen3_5`. **KV siempre `q4_0`**: con q8_0 no cabe el contexto.
-- `top-p = 0.0` es deliberado: el valor neutro (1.0) cuesta una pasada sobre 248k logits y duplicaba el uso de CPU (14,7 -> 6,9 ms/token) sin cambiar la velocidad. La calidad la controlan `top-k 50` y `temp 0.4` (0,7 antes; 0,4 va mejor con codigo).
+- **Modelo activo: Bonsai 2 9B ternario**, `PTQ1_0` (2,0 GB) + LoRA uncensored (`--lora-scaled ...:1`, 3,2 MB). Base Qwen3.5-9B, contexto nativo maximo 262144. VRAM medida con 262144 + LoRA: **4635 MiB usados** (quedan ~1,2 GB libres).
+- **Requiere el fork de PrismML** (`/home/gabo/bonsai/bin/llama-prism-b12232-f702476`): el build stock de `llama.cpp-new` no tiene kernels ternarios TQ1_0 en CUDA, solo Q2_0. El `override.conf` del servicio fija `LD_LIBRARY_PATH` a ese directorio y usa ese `llama-server`.
+- El preset `[bonsai-9b]` vive en `router.ini` con `ctx-size = 262144`, `n-gpu-layers = 99`, `flash-attn = on`, `cache-type-k/v = q4_0`, `batch-size = 512`, `chat-template-kwargs = {"enable_thinking":false}`, `temp = 1.0`, `top-k = 20`, `top-p = 0.95`, `min-p = 0.0`, `repeat-penalty = 1.05`.
+- El preset `[deepseek-v4pro]` se elimino de `router.ini` (el GGUF sigue en disco como respaldo). Rollback: `router.ini.bak-pre-bonsai-*` y `override.conf.bak-pre-bonsai-*`.
+- **`batch-size = 512` / `ubatch-size = 512`**: mejor prefill. No lo bajes a 32. El `ExecStart` NO debe llevar `-b`/`-ub`, porque el CLI pisa el preset.
+- Los tokens/s bajan al llenar el contexto: cada token relee todo el KV. Los 119,6 tok/s son con contexto corto.
+- **KV siempre `q4_0`**: con q8_0 no cabe el contexto.
 - `--sleep-idle-seconds 3600`: no descarga el modelo, asi el cache de prompt sobrevive y los mensajes van a 0,4 s.
-- `batch-size = 512` / `ubatch-size = 512` en el preset. **El `ExecStart` NO debe llevar `-b`/`-ub`**: el CLI pisa el preset y anula el cambio.
-- Ancho de banda: **314 GB/s medidos** (copia D2D), 336 teoricos. Reloj de memoria a 7001 MHz durante la generacion. Techo realista ~90-95 tok/s en v4 sin cambiar de GPU.
-- **CUDA esta parcheado para no quemar CPU**: `ggml/src/ggml-cuda/ggml-cuda.cu` pide `cudaDeviceScheduleBlockingSync`. Sin eso, `cudaStreamSynchronize` giraba un core entero (100%). Con el parche: ~14% de un core. Si recompilas desde cero o haces `git checkout` de ese archivo, el parche se pierde y vuelve el 100%.
-- El pensamiento esta apagado por defecto (`enable_thinking:false` en el preset). No lo reactives sin medir el coste.
-- `run-paralelo.sh` quedo obsoleto al quitar el lfm3 (era un servidor aparte para paralelo).
-- Metricas: `curl "http://127.0.0.1:8004/metrics?model=<id>"`.
+- Ancho de banda: **314 GB/s medidos** (copia D2D), 336 teoricos. Aqui el cuello no es el ancho de banda (el ternario pesa poco), sino el coste por token.
+- **CUDA esta parcheado para no quemar CPU** en el build stock (`cudaDeviceScheduleBlockingSync`); el fork PrismML trae sus propias libs.
+- El pensamiento esta apagado por defecto (`enable_thinking:false` en el preset).
+- Metricas: `curl "http://127.0.0.1:8004/metrics?model=bonsai-9b"`.
 
 ### Modelos en disco
 
-- `/opt/models/qwen3.5-4b-dsv4-unc-gguf/DeepSeek-V4-Pro-Qwen3.5-4B-UNCENSORED-heretic.Q4_K_M.gguf` (2,78 GB)
+- `/home/gabo/bonsai/models/9b/Ternary-Bonsai-2-9B-PTQ1_0.gguf` (2,0 GB, activo)
+- `/home/gabo/bonsai/models/9b/Ternary-Bonsai-2-9B-Uncensored-LoRA.gguf` (3,2 MB, activo)
+- `/opt/models/qwen3.5-4b-dsv4-unc-gguf/DeepSeek-V4-Pro-Qwen3.5-4B-UNCENSORED-heretic.Q4_K_M.gguf` (2,78 GB, respaldo; ya sin preset)
 - Borrados a proposito: Qwen3.8 (daba respuestas raras), MiMo oficial y heretic, Ornith, Qwen2.5-coder, Spark, LFM3 Q4. **No los busques ni los descargues de nuevo sin que se pida.**
+- El 27B Bonsai y el pack MTP se cancelaron: el usuario quiso un solo modelo. No se descargan salvo peticion.
 
 ### OpenCode
 
 - Config: `~/.config/opencode/opencode.json` (proveedor `local`), `cli.json` (TUI), este `AGENTS.md`.
-- Proveedor `local` -> router 8004, un solo modelo: `local/deepseek-v4pro`.
-- Agentes locales: `rapido` y `local`, los dos con `local/deepseek-v4pro` y acceso completo a herramientas.
+- Proveedor `local` -> router 8004, un solo modelo: `local/bonsai-9b` (256K, ternario uncensored).
+- Agentes locales: `rapido` y `local`, los dos con `local/bonsai-9b` y acceso completo a herramientas.
+- El plugin `loop` de `cli.json` usa `local/bonsai-9b` como judge.
 - Hay **9 MCP** configurados: genoffice, mikareno, rea, freecad, blender, shopify, facebook, meta-ads, servers. Si dudas, lee `opencode.json` antes de afirmar cual falta.
 - Los `egm-*` son **subagentes**, no servidores MCP.
 - Comandos de barra reales son pocos (`/wifi`, `/egm`, `/shopify`); no los confundas con herramientas MCP.
