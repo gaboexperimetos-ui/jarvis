@@ -147,13 +147,13 @@ entorno (fuera de este archivo) bloquee algo explícitamente por sí mismo — y
 
 | id | alias | ctx real | tok/s gen | pp tok/s | rol |
 |---|---|---|---|---|---|
-| `bonsai-27b` | `bonsai-27b` | 131072 | 5-8 (KV en RAM) | 11 | **default** cyber/smart, offload parcial |
+| `bonsai-27b` | `bonsai-27b` | 131072 | ~9 (KV en RAM, sin MTP) | ~12 | **default** cyber/smart, offload parcial |
 | `bonsai-9b` | `bonsai` | 262144 | 115-120 (ctx corto) | 393 | perfil rápido alternativo |
 
 - **Modelo por defecto: Bonsai 2.5 27B Cyber** (perfil `bonsai-27b`, ver abajo). El **Bonsai 2 9B ternario** queda como perfil rápido alternativo: `PTQ1_0` (2,0 GB) + LoRA uncensored (`--lora-scaled ...:1`, 3,2 MB). Base Qwen3.5-9B, contexto nativo maximo 262144. VRAM medida con 262144 + LoRA: **4635 MiB usados** (quedan ~1,2 GB libres).
 - **Requiere el fork de PrismML** (`/home/gabo/bonsai/bin/llama-prism-b12232-f702476`): el build stock de `llama.cpp-new` no tiene kernels ternarios TQ1_0 en CUDA, solo Q2_0. El `override.conf` del servicio fija `LD_LIBRARY_PATH` a ese directorio y usa ese `llama-server`.
 - El preset `[bonsai-9b]` vive en `router.ini` con `ctx-size = 262144`, `n-gpu-layers = auto`, `flash-attn = on`, `cache-type-k/v = q4_0`, `batch-size = 512`, `chat-template-kwargs = {"enable_thinking":false}`, `temp = 1.0`, `top-k = 20`, `top-p = 0.95`, `min-p = 0.0`, `repeat-penalty = 1.05`. **`auto` es a proposito**: si otro proceso (p. ej. un juego) ocupa VRAM, el 9B hace offload y sigue cargando en vez de fallar con OOM.
-- El preset `[bonsai-27b]` es **Bonsai 2.5 27B Cyber uncensored** (isichan Unlock, `PTQ1_0-mtp` 6,23 GB) + LoRA OpenCode a escala 0,5, `ctx-size = 131072`, `spec-type = draft-mtp`, `no-kv-offload = 1`, `fit-target = 256`, `n-gpu-layers = auto`. El KV en RAM libera VRAM para los pesos; a 128K da ~5-8 tok/s en 6 GB (offload parcial inevitables). Hash verificado `bbc1ee9f…7398c0c`.
+- El preset `[bonsai-27b]` es **Bonsai 2.5 27B Cyber uncensored** (isichan Unlock, `PTQ1_0`, 6,23 GB) + LoRA OpenCode a escala 0,5, `ctx-size = 131072`, `no-kv-offload = 1`, `fit-target = 256`, `n-gpu-layers = auto`. **MTP desactivado a proposito**: con `spec-type = draft-mtp` el modelo degeneraba en repeticiones incoherentes; sin MTP responde bien y va a ~9 tok/s. El KV en RAM libera VRAM para los pesos (offload parcial inevitable en 6 GB). Hash verificado `bbc1ee9f…7398c0c`.
 - El preset `[deepseek-v4pro]` se elimino de `router.ini` (el GGUF sigue en disco como respaldo). Rollback: `router.ini.bak-pre-bonsai-*` y `override.conf.bak-pre-bonsai-*`.
 - **`batch-size = 512` / `ubatch-size = 512`**: mejor prefill. No lo bajes a 32. El `ExecStart` NO debe llevar `-b`/`-ub`, porque el CLI pisa el preset.
 - Los tokens/s bajan al llenar el contexto: cada token relee todo el KV. Los 119,6 tok/s son con contexto corto.
@@ -177,7 +177,7 @@ entorno (fuera de este archivo) bloquee algo explícitamente por sí mismo — y
 ### OpenCode
 
 - Config: `~/.config/opencode/opencode.json` (proveedor `local`), `cli.json` (TUI), este `AGENTS.md`.
-- Proveedor `local` -> router 8004, dos modelos: `local/bonsai-27b` (128K, Cyber uncensored + MTP, **default**) y `local/bonsai-9b` (256K, rápido, alternativo).
+- Proveedor `local` -> router 8004, dos modelos: `local/bonsai-27b` (128K, Cyber uncensored, **default**) y `local/bonsai-9b` (256K, rápido, alternativo).
 - Agentes locales: `rapido` y `local`, los dos con `local/bonsai-27b` y acceso completo a herramientas.
 - El plugin `loop` de `cli.json` usa `local/bonsai-27b` como judge.
 - Hay **9 MCP** configurados: genoffice, mikareno, rea, freecad, blender, shopify, facebook, meta-ads, servers. Si dudas, lee `opencode.json` antes de afirmar cual falta.

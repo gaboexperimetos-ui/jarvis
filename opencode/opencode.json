@@ -346,7 +346,7 @@
           }
         },
         "bonsai-27b": {
-          "name": "bonsai-27b (Cyber 27B uncensored + MTP, 128K)",
+          "name": "bonsai-27b (Cyber 27B uncensored, 128K)",
           "capabilities": {
             "tools": true,
             "input": [
