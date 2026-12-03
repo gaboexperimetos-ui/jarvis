@@ -15,3 +15,5 @@
 - «Perro negro» = apodo de Martin Jacome (contacto de WhatsApp).
 §
 - Odia complicarse («odio compliarme»): si un trámite pide varios pasos (tokens, apps, claves), lo abandona. Prefiere que se resuelva solo o dejarlo pasar.
+§
+- Para estudiar/exámenes: guiones cortos, frases simples, fáciles de leer de corrido. Rechaza lo forzado o rebuscado (rimas artificiales, frases largas).
