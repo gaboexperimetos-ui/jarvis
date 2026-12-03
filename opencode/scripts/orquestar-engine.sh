@@ -10,14 +10,14 @@ TIMEOUT="${ORQ_TIMEOUT:-1800}"
 
 # cline: proveedor/modelo por defecto = tu llama.cpp local ("mi qwen")
 CLINE_PROVIDER="${ORQ_CLINE_PROVIDER:-llamacpp}"
-CLINE_MODEL="${ORQ_CLINE_MODEL:-bonsai-27b}"
+CLINE_MODEL="${ORQ_CLINE_MODEL:-bonsai-9b}"
 
 # zcode: CLI de Z.ai en modo standalone con un proveedor personal -> llama.cpp local.
 # El plan gratis de Z.ai solo funciona en su GUI; el CLI standalone rechaza
 # proveedores de cuenta ("Standalone Account Provider"). Por eso va contra tu qwen.
 ZCODE_CJS="${ORQ_ZCODE_CJS:-$HOME/.local/opt/ZCode/resources/glm/zcode.cjs}"
 ZCODE_CFG_DIR="${ORQ_ZCODE_CFG_DIR:-$LOG_DIR/zcode}"
-ZCODE_MODEL="${ORQ_ZCODE_MODEL:-bonsai-27b}"
+ZCODE_MODEL="${ORQ_ZCODE_MODEL:-bonsai-9b}"
 
 usage() {
   cat <<'EOF'
@@ -46,8 +46,8 @@ Seguridad:
   - Timeout por defecto 1800 s; ajustalo con ORQ_TIMEOUT.
 
 Variables utiles:
-  ORQ_CLINE_PROVIDER (default llamacpp)   ORQ_CLINE_MODEL (default bonsai-27b)
-  ORQ_ZCODE_MODEL   (default bonsai-27b)
+  ORQ_CLINE_PROVIDER (default llamacpp)   ORQ_CLINE_MODEL (default bonsai-9b)
+  ORQ_ZCODE_MODEL   (default bonsai-9b)
   ORQ_QWEN_COMPOSER_Y (default auto)     auto detecta 47/94; o fija 47|94
   ORQ_QWEN_WAIT     (default 30)         segundos de espera de la respuesta
   ORQ_FREEBUFF_SETTLE (default 15)        segundos de silencio para cerrar la TUI
@@ -67,7 +67,7 @@ motor      plan                                     build                       
 kilo       kilo run                                 kilo run --auto                          si
 opencode   opencode run -m freellmapi/auto           opencode run --auto                      si
 freebuff   driver TUI (scraping)                     driver TUI (scraping)                    si
-cline      cline -p -P llamacpp -m bonsai-27b    cline -y -P llamacpp ...                 si (router 8004)
+cline      cline -p -P llamacpp -m bonsai-9b    cline -y -P llamacpp ...                 si (router 8004)
 zcode      zcode -p --mode plan (local)              zcode -p --mode build (local)            si (router 8004)
 qwen       GUI de Qwen Studio (captura la respuesta)  no (GUI no edita archivos)               si (plan Free)
 qoder      qoder -p --tools ""                       qoder -p --dangerously-skip-permissions  sesion, sin modelos
@@ -82,7 +82,7 @@ router_chat() {
   curl -s -m "${1:-25}" -o /dev/null -w '%{http_code}' \
     http://127.0.0.1:8004/v1/chat/completions \
     -H 'Content-Type: application/json' \
-    -d '{"model":"bonsai-27b","messages":[{"role":"user","content":"OK"}],"max_tokens":1}' 2>/dev/null
+    -d '{"model":"bonsai-9b","messages":[{"role":"user","content":"OK"}],"max_tokens":1}' 2>/dev/null
 }
 freellm_chat() {
   local key; key="$(cat "$HOME/.freellmapi-key" 2>/dev/null)"

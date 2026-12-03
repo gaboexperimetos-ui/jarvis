@@ -554,7 +554,7 @@ def main() -> int:
     ap.add_argument("--area", action="append", default=[], help="área del vault (repetible)")
     ap.add_argument("--chunks", type=int, default=1, help="fragmentos por nota")
     ap.add_argument("--ask", action="store_true", help="responde con el modelo local y citas")
-    ap.add_argument("--model", default="bonsai-27b", help="modelo del router local")
+    ap.add_argument("--model", default="bonsai-9b", help="modelo del router local")
     ap.add_argument("--semantic", action="store_true", help="añade búsqueda por embeddings (CPU)")
     ap.add_argument("--semantic-only", action="store_true", help="solo embeddings")
     ap.add_argument("--embed-rebuild", action="store_true", help="recalcula los vectores")

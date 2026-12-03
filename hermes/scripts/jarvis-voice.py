@@ -50,7 +50,7 @@ VOICE = os.environ.get("JARVIS_VOICE", "es-ES-AlvaroNeural")
 RATE = os.environ.get("JARVIS_RATE", "-10%")
 PITCH = os.environ.get("JARVIS_PITCH", "-2Hz")
 BASE_URL = os.environ.get("JARVIS_BASE_URL", "http://127.0.0.1:8004/v1").rstrip("/")
-MODEL = os.environ.get("JARVIS_MODEL", "bonsai-27b")
+MODEL = os.environ.get("JARVIS_MODEL", "bonsai-9b")
 MAX_ANSWER_CHARS = 200
 
 TTS_DIR = Path(os.environ.get(
