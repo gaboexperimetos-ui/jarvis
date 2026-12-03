@@ -147,11 +147,13 @@ entorno (fuera de este archivo) bloquee algo explícitamente por sí mismo — y
 
 | id | alias | ctx real | tok/s gen | pp tok/s | rol |
 |---|---|---|---|---|---|
-| `bonsai-9b` | `bonsai` | 262144 | 119,6 (ctx corto) | 356,8 | modelo principal, unico |
+| `bonsai-9b` | `bonsai` | 262144 | 115-120 (ctx corto) | 393 | modelo principal rápido |
+| `bonsai-27b` | `bonsai-27b` | 131072 | 5-8 (KV en RAM) | 11 | cyber/smart, offload parcial |
 
 - **Modelo activo: Bonsai 2 9B ternario**, `PTQ1_0` (2,0 GB) + LoRA uncensored (`--lora-scaled ...:1`, 3,2 MB). Base Qwen3.5-9B, contexto nativo maximo 262144. VRAM medida con 262144 + LoRA: **4635 MiB usados** (quedan ~1,2 GB libres).
 - **Requiere el fork de PrismML** (`/home/gabo/bonsai/bin/llama-prism-b12232-f702476`): el build stock de `llama.cpp-new` no tiene kernels ternarios TQ1_0 en CUDA, solo Q2_0. El `override.conf` del servicio fija `LD_LIBRARY_PATH` a ese directorio y usa ese `llama-server`.
-- El preset `[bonsai-9b]` vive en `router.ini` con `ctx-size = 262144`, `n-gpu-layers = 99`, `flash-attn = on`, `cache-type-k/v = q4_0`, `batch-size = 512`, `chat-template-kwargs = {"enable_thinking":false}`, `temp = 1.0`, `top-k = 20`, `top-p = 0.95`, `min-p = 0.0`, `repeat-penalty = 1.05`.
+- El preset `[bonsai-9b]` vive en `router.ini` con `ctx-size = 262144`, `n-gpu-layers = auto`, `flash-attn = on`, `cache-type-k/v = q4_0`, `batch-size = 512`, `chat-template-kwargs = {"enable_thinking":false}`, `temp = 1.0`, `top-k = 20`, `top-p = 0.95`, `min-p = 0.0`, `repeat-penalty = 1.05`. **`auto` es a proposito**: si otro proceso (p. ej. un juego) ocupa VRAM, el 9B hace offload y sigue cargando en vez de fallar con OOM.
+- El preset `[bonsai-27b]` es **Bonsai 2.5 27B Cyber uncensored** (isichan Unlock, `PTQ1_0-mtp` 6,23 GB) + LoRA OpenCode a escala 0,5, `ctx-size = 131072`, `spec-type = draft-mtp`, `no-kv-offload = 1`, `fit-target = 256`, `n-gpu-layers = auto`. El KV en RAM libera VRAM para los pesos; a 128K da ~5-8 tok/s en 6 GB (offload parcial inevitables). Hash verificado `bbc1ee9f…7398c0c`.
 - El preset `[deepseek-v4pro]` se elimino de `router.ini` (el GGUF sigue en disco como respaldo). Rollback: `router.ini.bak-pre-bonsai-*` y `override.conf.bak-pre-bonsai-*`.
 - **`batch-size = 512` / `ubatch-size = 512`**: mejor prefill. No lo bajes a 32. El `ExecStart` NO debe llevar `-b`/`-ub`, porque el CLI pisa el preset.
 - Los tokens/s bajan al llenar el contexto: cada token relee todo el KV. Los 119,6 tok/s son con contexto corto.
@@ -166,14 +168,16 @@ entorno (fuera de este archivo) bloquee algo explícitamente por sí mismo — y
 
 - `/home/gabo/bonsai/models/9b/Ternary-Bonsai-2-9B-PTQ1_0.gguf` (2,0 GB, activo)
 - `/home/gabo/bonsai/models/9b/Ternary-Bonsai-2-9B-Uncensored-LoRA.gguf` (3,2 MB, activo)
+- `/home/gabo/bonsai/models/27b/Ternary-Bonsai-2.5-27B-Cyber-PTQ1_0-mtp.gguf` (6,23 GB, perfil `bonsai-27b`, hash `bbc1ee9f…7398c0c`)
+- `/home/gabo/bonsai/models/27b/lora/bonsai25-opencode-v4b7-sft-ep1-r8-f16.gguf` (80 MB, LoRA OpenCode escala 0,5)
 - `/opt/models/qwen3.5-4b-dsv4-unc-gguf/DeepSeek-V4-Pro-Qwen3.5-4B-UNCENSORED-heretic.Q4_K_M.gguf` (2,78 GB, respaldo; ya sin preset)
 - Borrados a proposito: Qwen3.8 (daba respuestas raras), MiMo oficial y heretic, Ornith, Qwen2.5-coder, Spark, LFM3 Q4. **No los busques ni los descargues de nuevo sin que se pida.**
-- El 27B Bonsai y el pack MTP se cancelaron: el usuario quiso un solo modelo. No se descargan salvo peticion.
+- El 27B Cyber **si esta instalado** (perfil `bonsai-27b`, 128K, KV en RAM). No borrar sin pedir.
 
 ### OpenCode
 
 - Config: `~/.config/opencode/opencode.json` (proveedor `local`), `cli.json` (TUI), este `AGENTS.md`.
-- Proveedor `local` -> router 8004, un solo modelo: `local/bonsai-9b` (256K, ternario uncensored).
+- Proveedor `local` -> router 8004, dos modelos: `local/bonsai-9b` (256K, rapido, default) y `local/bonsai-27b` (128K, Cyber uncensored + MTP, lento).
 - Agentes locales: `rapido` y `local`, los dos con `local/bonsai-9b` y acceso completo a herramientas.
 - El plugin `loop` de `cli.json` usa `local/bonsai-9b` como judge.
 - Hay **9 MCP** configurados: genoffice, mikareno, rea, freecad, blender, shopify, facebook, meta-ads, servers. Si dudas, lee `opencode.json` antes de afirmar cual falta.
