@@ -22,7 +22,7 @@
       "options": {
         "judge": {
           "providerID": "local",
-          "id": "bonsai-9b"
+          "id": "bonsai-27b"
         },
         "maxTurns": 500,
         "stallTurns": 8,

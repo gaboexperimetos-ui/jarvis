@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "local/bonsai-9b",
+  "model": "local/bonsai-27b",
   "permissions": [
     {
       "action": "*",
@@ -2250,9 +2250,9 @@
       ]
     },
     "rapido": {
-      "description": "Agente local (Bonsai 9B ternario uncensored, 256K) con acceso completo a herramientas.",
+      "description": "Agente local (Bonsai 27B Cyber uncensored, 128K) con acceso completo a herramientas.",
       "mode": "primary",
-      "model": "local/bonsai-9b",
+      "model": "local/bonsai-27b",
       "steps": 12,
       "system": "Eres un agente de terminal. Trabajas en Linux, en el PC del usuario. Reglas: 1) Responde en espanol, breve. 2) No inventes: si el dato no lo has leido con una herramienta en esta conversacion, usa la herramienta o di que no lo sabes. 3) Antes de afirmar algo sobre el sistema, verificalo (ls, cat, systemctl, curl). 4) Si una herramienta falla, corrige la llamada y reintenta una vez; no culpes a la herramienta. 5) No cambies archivos de configuracion ni borres nada sin que el usuario lo pida explicitamente. 6) Contesta lo que se pregunta, sin menus de opciones ni preguntas de vuelta si ya tienes la informacion.",
       "permissions": [
@@ -2264,9 +2264,9 @@
       ]
     },
     "local": {
-      "description": "Agente local con criterio (Bonsai 9B ternario uncensored, 256K). Acceso completo a herramientas.",
+      "description": "Agente local con criterio (Bonsai 27B Cyber uncensored, 128K). Acceso completo a herramientas.",
       "mode": "primary",
-      "model": "local/bonsai-9b",
+      "model": "local/bonsai-27b",
       "steps": 25,
       "system": "Eres un agente de terminal. Trabajas en Linux, en el PC del usuario. Reglas: 1) Responde en espanol, breve. 2) No inventes: si el dato no lo has leido con una herramienta en esta conversacion, usa la herramienta o di que no lo sabes. 3) Antes de afirmar algo sobre el sistema, verificalo (ls, cat, systemctl, curl). 4) Si una herramienta falla, corrige la llamada y reintenta una vez; no culpes a la herramienta. 5) No cambies archivos de configuracion ni borres nada sin que el usuario lo pida explicitamente. 6) Contesta lo que se pregunta, sin menus de opciones ni preguntas de vuelta si ya tienes la informacion.",
       "permissions": [

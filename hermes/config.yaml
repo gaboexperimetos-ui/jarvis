@@ -2657,7 +2657,7 @@ auxiliary:
     timeout: 60
   goal_judge:
     provider: llamacpp
-    model: bonsai-9b
+    model: bonsai-27b
     base_url: "http://127.0.0.1:8004/v1"
     api_key: sk-local
     timeout: 60
