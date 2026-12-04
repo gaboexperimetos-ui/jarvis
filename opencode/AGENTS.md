@@ -147,14 +147,14 @@ entorno (fuera de este archivo) bloquee algo explícitamente por sí mismo — y
 
 | id | alias | ctx real | tok/s gen | pp tok/s | rol |
 |---|---|---|---|---|---|
-| `bonsai-9b` | `bonsai` | 262144 | 115-120 (ctx corto) | 393 | **default** rápido y fiable |
+| `bonsai-9b` | `bonsai` | 131072 | 115-117 | ~1640 (prompt 2,5K) | **default** rápido y fiable |
 
-- **Default: Bonsai 2 9B ternario**, `PTQ1_0` (2,0 GB) + LoRA uncensored (`--lora-scaled ...:1`, 3,2 MB). Base Qwen3.5-9B, contexto nativo maximo 262144. VRAM medida con 262144 + LoRA: **4635 MiB usados** (quedan ~1,2 GB libres).
+- **Default: Bonsai 2 9B ternario**, `PTQ1_0` (2,0 GB) + LoRA uncensored (`--lora-scaled ...:1`, 3,2 MB). Base Qwen3.5-9B. Contexto configurado **131072** (cumple el mínimo de 128K). Con 262144 el KV no deja VRAM para todas las capas: `auto` manda capas a CPU y la generación cae a ~65 t/s. Con 131072 caben todas en GPU: **3705 MiB de VRAM** (quedan ~2,1 GB libres) y **115-117 t/s**.
 - **Requiere el fork de PrismML** (`/home/gabo/bonsai/bin/llama-prism-b12232-f702476`): el build stock de `llama.cpp-new` no tiene kernels ternarios TQ1_0 en CUDA, solo Q2_0. El `override.conf` del servicio fija `LD_LIBRARY_PATH` a ese directorio y usa ese `llama-server`.
-- El preset `[bonsai-9b]` vive en `router.ini` con `ctx-size = 262144`, `n-gpu-layers = auto`, `flash-attn = on`, `cache-type-k/v = q4_0`, `batch-size = 512`, `chat-template-kwargs = {"enable_thinking":false}`, `temp = 1.0`, `top-k = 20`, `top-p = 0.95`, `min-p = 0.0`, `repeat-penalty = 1.05`. **`auto` es a proposito**: si otro proceso (p. ej. un juego) ocupa VRAM, el 9B hace offload y sigue cargando en vez de fallar con OOM.
+- El preset `[bonsai-9b]` vive en `router.ini` con `ctx-size = 131072`, `n-gpu-layers = auto`, `flash-attn = on`, `cache-type-k/v = q4_0`, `batch-size = 512`, `chat-template-kwargs = {"enable_thinking":false}`, `temp = 1.0`, `top-k = 20`, `top-p = 0.95`, `min-p = 0.0`, `repeat-penalty = 1.05`. **`auto` es a proposito**: si otro proceso (p. ej. un juego) ocupa VRAM, el 9B hace offload y sigue cargando en vez de fallar con OOM.
 - El preset `[deepseek-v4pro]` se elimino de `router.ini` (el GGUF sigue en disco como respaldo). Rollback: `router.ini.bak-pre-bonsai-*` y `override.conf.bak-pre-bonsai-*`.
 - **`batch-size = 512` / `ubatch-size = 512`**: mejor prefill. No lo bajes a 32. El `ExecStart` NO debe llevar `-b`/`-ub`, porque el CLI pisa el preset.
-- Los tokens/s bajan al llenar el contexto: cada token relee todo el KV. Los 119,6 tok/s son con contexto corto.
+- Los 115-117 t/s se miden con todas las capas en GPU (ctx 131072). Si se sube a 262144, `auto` deja capas en CPU y baja a ~65 t/s; por eso el ctx se queda en 131072.
 - **KV siempre `q4_0`**: con q8_0 no cabe el contexto.
 - `--sleep-idle-seconds 3600`: no descarga el modelo, asi el cache de prompt sobrevive y los mensajes van a 0,4 s.
 - Ancho de banda: **314 GB/s medidos** (copia D2D), 336 teoricos. Aqui el cuello no es el ancho de banda (el ternario pesa poco), sino el coste por token.

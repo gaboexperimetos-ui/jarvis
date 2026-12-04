@@ -326,7 +326,7 @@
       },
       "models": {
         "bonsai-9b": {
-          "name": "bonsai-9b (ternario 9B uncensored, 256K)",
+          "name": "bonsai-9b (ternario 9B uncensored, 128K)",
           "capabilities": {
             "tools": true,
             "input": [
@@ -337,7 +337,7 @@
             ]
           },
           "limit": {
-            "context": 262144,
+            "context": 131072,
             "output": 16384
           },
           "cost": {

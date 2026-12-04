@@ -122,8 +122,8 @@ model:
   # Router local llama.cpp (OpenAI-compatible). Clave dummy: el router no la exige.
   api_key: "sk-local"
   base_url: "http://127.0.0.1:8004/v1"
-  # Contexto real del router: 262144; dejamos margen para generacion.
-  context_length: 262144
+  # Contexto real del router: 131072; dejamos margen para generacion.
+  context_length: 131072
 
   # Stream API responses from the provider (default: true). The agent core
   # prefers streaming for every turn — subagents included — for liveness
