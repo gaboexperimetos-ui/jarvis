@@ -84,10 +84,9 @@ plugins:
 # Model Configuration
 # =============================================================================
 model:
-  # Cerebro LOCAL (llama.cpp, 0 EUR, privado). Verificado 2026-11-23: SI hace
-  # function calling (tool_calls) y soporta el bucle tool->respuesta con streaming.
-  # OpenRouter free queda como respaldo en fallback_providers.
-  default: "bonsai-9b"
+  # EXPERTO de area: usa el free mas capaz (OpenRouter). Bonsai-9b queda como
+  # ultimo recurso en fallback_providers. Verificado 2026-12-04.
+  default: "nvidia/nemotron-3-ultra-550b-a55b:free"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
@@ -119,13 +118,7 @@ model:
   #   It works with both no-auth and auth-enabled server modes.
   #
   # Can also be overridden for a single invocation with the --provider flag.
-  provider: "llamacpp"
-
-  # Router local llama.cpp (OpenAI-compatible). Clave dummy: el router no la exige.
-  api_key: "sk-local"
-  base_url: "http://127.0.0.1:8004/v1"
-  # Contexto real del router: 262144; dejamos margen para generacion.
-  context_length: 262144
+  provider: "openrouter"
 
   # Stream API responses from the provider (default: true). The agent core
   # prefers streaming for every turn — subagents included — for liveness
@@ -2458,6 +2451,14 @@ fallback_providers:
   - provider: "openrouter"
     model: "nvidia/nemotron-3.5-super-vl:free"
     base_url: "https://openrouter.ai/api/v1"
+  - provider: "custom"
+    model: "fusion"
+    base_url: "http://127.0.0.1:3001/v1"
+    key_env: "FREELMAPI_API_KEY"
+  - provider: "custom"
+    model: "bonsai-9b"
+    base_url: "http://127.0.0.1:8004/v1"
+    api_key: "sk-local"
 
 # Servidor llama.cpp externo ya en marcha (router.ini) en :8004.
 # Permite que el cerebro local se detecte como "encendido" sin que Hermes lo gestione.

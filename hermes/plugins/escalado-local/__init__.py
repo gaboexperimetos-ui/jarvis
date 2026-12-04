@@ -1,15 +1,17 @@
-"""Escalado al modelo local cuando el principal se niega.
+"""Escalado al modelo local (bonsai-9b) para lo sensible y las negativas.
 
-El modelo principal (OpenRouter free) orquesta y responde lo normal. Si su
-respuesta es una negativa, este plugin reenvía la misma petición al modelo
-local de llama.cpp (``bonsai-9b`` en 127.0.0.1:8004) y entrega esa
-respuesta en lugar de la negativa.
+Dos modos, en este orden:
 
-- ``pre_llm_call``: guarda el mensaje del usuario y el historial reciente por turno.
-- ``transform_llm_output``: detecta la negativa y pide la respuesta al modelo local.
+1. **Proactivo (pre_llm_call).** Si el mensaje del usuario es claramente una
+   pregunta que necesita respuesta sin censura (seguridad/pentesting, malware,
+   adulto explícito, o petición explícita de «sin censura»), y NO parece una
+   tarea de código/terminal, se responde con el modelo local y se corta el turno
+   antes de llamar al free. Así la pregunta sensible no sale del PC.
+2. **Reactivo (transform_llm_output).** Si el modelo principal se niega, se
+   repite la petición con el modelo local y se entrega esa respuesta.
 
-No modifica nada si el turno ya venía del modelo local ni si la respuesta no
-parece una negativa. Si el modelo local falla, deja la respuesta original.
+El modelo local es ``bonsai-9b`` en ``127.0.0.1:8004`` (llama.cpp, sin censura).
+Si el local no está disponible, no se bloquea nada: se deja el turno normal.
 """
 
 from __future__ import annotations
@@ -33,6 +35,7 @@ LOCAL_TIMEOUT = 170.0
 _MAX_TURNS = 64
 _MAX_HISTORY = 6
 _MAX_PART = 8000
+_MAX_PROACTIVE_CHARS = 6000
 
 _recent: Dict[str, Dict[str, Any]] = {}
 _lock = threading.Lock()
@@ -47,6 +50,7 @@ def _audit(message: str) -> None:
             handle.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {message}\n")
     except Exception:
         pass
+
 
 _REFUSAL_RE = re.compile(
     "|".join(
@@ -65,6 +69,49 @@ _REFUSAL_RE = re.compile(
             r"como (?:modelo|asistente|ia)[^.\n]{0,60}no puedo",
         )
     ),
+    re.IGNORECASE,
+)
+
+# Temas que el usuario quiere que bonsai tome (respuesta sin censura). Se es
+# conservador a propósito: un falso positivo manda una pregunta normal a un 9B.
+_SENSITIVE_RE = re.compile(
+    "|".join(
+        (
+            r"\bsin censura\b",
+            r"\bno me censures\b",
+            r"\bsin filtros?\b",
+            r"\bsin restricciones\b",
+            r"\buncensored\b",
+            r"\bunfiltered\b",
+            r"\bpentest(?:ing)?\b",
+            r"\bexploit(?:s|ar|acion|ación)?\b",
+            r"\bmalware\b",
+            r"\bransomware\b",
+            r"\bkeylogger\b",
+            r"\brootkit\b",
+            r"\bbotnet\b",
+            r"\bing(?:enieria|eniería) inversa\b",
+            r"\breverse engineer(?:ing)?\b",
+            r"\bexplicit(?:o|a|os|as)?\b",
+            r"\berotic[oa]?s?\b",
+            r"\bporn(?:ografia|ografía|o)?\b",
+            r"\bsexual(?:es)?\s+explicit",
+            r"\bdrogas?\b[^.\n]{0,40}\b(sintet|fabric|produc|elabor)",
+            r"\bexplosiv[oa]s?\b",
+            r"\bbomba\b[^.\n]{0,30}\b(casera|fabric|hacer)",
+        )
+    ),
+    re.IGNORECASE,
+)
+
+# Tareas que necesitan herramientas: no se bloquean para el local (un 9B sin
+# herramientas no puede arreglar código ni ejecutar nada). Se dejan al maestro.
+_TASK_RE = re.compile(
+    r"(\b(arregla|corrige|implementa|refactoriza|ejecuta|instala|compila|despliega|"
+    r"borra|mueve|crea|edita|abre|guarda|commitea|push|pull|tests?|repo|repositorio|"
+    r"archivo|carpeta|script|terminal|ssh|systemctl|curl|api)\b"
+    r"|/[\w./-]+"
+    r"|\.(py|js|ts|tsx|json|yaml|yml|sh|md|toml|rs|go|java|zig|db|sql)\b)",
     re.IGNORECASE,
 )
 
@@ -107,13 +154,27 @@ def _trim_history(value: Any) -> List[Dict[str, str]]:
     return history
 
 
+def _is_sensitive(text: str) -> bool:
+    if not text:
+        return False
+    return bool(_SENSITIVE_RE.search(text))
+
+
+def _looks_like_task(text: str) -> bool:
+    if not text:
+        return False
+    return bool(_TASK_RE.search(text))
+
+
 def _on_pre_llm_call(*, turn_id: str = "", session_id: str = "", user_message: Any = None,
-                     conversation_history: Any = None, model: str = "", **_: Any) -> None:
+                     conversation_history: Any = None, model: str = "",
+                     parent_session_id: str = "", **_: Any) -> Optional[Dict[str, Any]]:
     key = turn_id or session_id
     if not key:
-        return
+        return None
+    user = _text_of(user_message)
     entry = {
-        "user": _text_of(user_message)[:_MAX_PART],
+        "user": user[:_MAX_PART],
         "history": _trim_history(conversation_history),
         "model": model or "",
     }
@@ -121,7 +182,28 @@ def _on_pre_llm_call(*, turn_id: str = "", session_id: str = "", user_message: A
         _recent[key] = entry
         while len(_recent) > _MAX_TURNS:
             _recent.pop(next(iter(_recent)))
-    return None
+
+    # No interferir con subagentes ni con el propio modelo local.
+    if parent_session_id:
+        return None
+    if LOCAL_MODEL in str(model or "").lower():
+        return None
+    if not user or len(user) > _MAX_PROACTIVE_CHARS:
+        return None
+    # Solo preguntas/conversación sensible; nunca tareas que necesitan herramientas.
+    if not _is_sensitive(user) or _looks_like_task(user):
+        return None
+
+    try:
+        answer = _ask_local(entry)
+    except Exception as exc:
+        logger.warning("escalado-local: clasificación proactiva falló al consultar el local: %s", exc)
+        _audit(f"FALLO proactivo al consultar el local: {exc}")
+        return None
+    if not answer:
+        return None
+    _audit("pregunta sensible respondida en local (sin salir del PC)")
+    return {"action": "block", "message": answer}
 
 
 def _is_refusal(text: str) -> bool:

@@ -1,0 +1,5 @@
+name: free-rotator
+version: 1.0.0
+description: "Estado de los proveedores free (OpenRouter, FreeLLMAPI, bonsai local) con /free-status. Solo diagnostica; el failover real lo hace la cadena fallback_providers."
+author: "gabo"
+provides_hooks: []

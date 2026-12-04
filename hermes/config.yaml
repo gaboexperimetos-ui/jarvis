@@ -73,6 +73,7 @@ plugins:
     - escalado-local
     - vault-memory
     - whatsapp-triage
+    - free-rotator
   hook_callback_timeout: 200
   # Deadline for each Git clone, fetch or checkout during plugin install. Default: 300
   # seconds. Subdirectory installs download only that folder.
