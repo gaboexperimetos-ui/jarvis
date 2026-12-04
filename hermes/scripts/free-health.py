@@ -45,7 +45,6 @@ def _read(path: str) -> str:
 
 ENV = _read_env()
 OPENROUTER_KEY = ENV.get("OPENROUTER_API_KEY", "")
-FREELMAPI_KEY = ENV.get("FREELMAPI_API_KEY", "") or _read("~/.freellmapi-key")
 
 TOOLS = [{
     "type": "function",
@@ -63,8 +62,6 @@ CANDIDATES = [
     {"name": "openrouter/supervl", "url": "https://openrouter.ai/api/v1/chat/completions",
      "key": OPENROUTER_KEY, "model": "nvidia/nemotron-3.5-super-vl:free",
      "headers": {"HTTP-Referer": "http://localhost", "X-Title": "hermes"}},
-    {"name": "freellmapi/fusion", "url": "http://127.0.0.1:3001/v1/chat/completions",
-     "key": FREELMAPI_KEY, "model": "fusion", "headers": {}},
     {"name": "bonsai/local", "url": "http://127.0.0.1:8004/v1/chat/completions",
      "key": "sk-local", "model": "bonsai-9b", "headers": {}},
 ]

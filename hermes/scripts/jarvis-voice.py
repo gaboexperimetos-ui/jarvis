@@ -2,9 +2,9 @@
 """JARVIS de voz local: «hey jarvis» -> graba -> STT -> modelo local -> voz.
 
 Reutiliza los motores que ya trae Hermes (sherpa-onnx para la palabra de
-activación y para la voz local Piper «Miro», faster-whisper para el oído) y
-habla con el router local de llama.cpp en http://127.0.0.1:8004/v1. Si la voz
-local falla, cae a Edge TTS.
+activación y para la voz local Piper, faster-whisper para el oído) y habla con
+el router local de Hermes en http://127.0.0.1:3010/v1. Si la voz local falla,
+cae a Edge TTS.
 """
 
 from __future__ import annotations
@@ -499,7 +499,7 @@ def _ensure_tts():
         return _tts
     with _tts_lock:
         if _tts is None:
-            log.info("cargando voz local Miro…")
+            log.info("cargando voz local…")
             _tts = _build_tts()
     return _tts
 
@@ -515,7 +515,7 @@ def _synth_wav_local(text: str, out_wav: Path) -> float:
     if len(audio.samples) == 0:
         raise RuntimeError("la voz local no generó audio")
     pcm = np.clip(np.asarray(audio.samples, dtype=np.float32), -1, 1)
-    # La voz Miro sale baja: normaliza al máximo sin recortar para que se oiga
+    # La voz local sale baja: normaliza al máximo sin recortar para que se oiga
     # sobre el audio de fondo (YouTube, etc.).
     peak = float(np.max(np.abs(pcm))) if pcm.size else 0.0
     if 0.0 < peak < 0.95:

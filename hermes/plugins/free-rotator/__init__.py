@@ -1,7 +1,7 @@
 """free-rotator: comando /free-status para ver qué API free está viva.
 
 El failover real lo ejecuta Hermes con la cadena ``fallback_providers``
-(OpenRouter -> FreeLLMAPI -> bonsai local). Este plugin solo expone un
+(OpenRouter -> bonsai local). Este plugin solo expone un
 diagnóstico bajo demanda, sin llamadas de fondo ni telemetría.
 """
 
@@ -50,6 +50,6 @@ def register(ctx) -> None:
     ctx.register_command(
         name="free-status",
         handler=handle_free_status,
-        description="Muestra qué proveedores free responden ahora (OpenRouter, FreeLLMAPI, bonsai).",
+        description="Muestra qué proveedores free responden ahora (OpenRouter, bonsai).",
         args_hint="[--json]",
     )
