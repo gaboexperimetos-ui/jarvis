@@ -1354,8 +1354,34 @@
           },
           "releaseDate": "2026-10-15"
         },
-        "recursive/flint-v1.0:free": {
-          "name": "Recursive: Flint (free)",
+        "particle-ai/particle-1:free": {
+          "name": "Particle AI: Particle-1 (free)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 943718
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "releaseDate": "2026-10-28"
+        },
+        "recursive/flint-v1.1:free": {
+          "name": "Recursive: Flint 1.1 (free)",
           "capabilities": {
             "tools": true,
             "input": [
@@ -1377,7 +1403,7 @@
             "input": 0,
             "output": 0
           },
-          "releaseDate": "2026-10-21"
+          "releaseDate": "2026-12-02"
         },
         "scaledown/toolcall:free": {
           "name": "ScaleDown: Toolcall (free)",
@@ -1399,6 +1425,31 @@
             "output": 0
           },
           "releaseDate": "2026-12-01"
+        },
+        "~recursive/flint-latest:free": {
+          "name": "Recursive: Flint Latest (free)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 262144,
+            "output": 235929
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "releaseDate": "2026-12-02"
         },
         "openrouter/free": {
           "name": "Free Models Router",
