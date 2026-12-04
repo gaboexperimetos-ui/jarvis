@@ -246,6 +246,11 @@ class Handler(BaseHTTPRequestHandler):
         self._send_json(404, {"error": {"message": "not found", "type": "invalid_request_error"}})
 
     def do_POST(self) -> None:  # noqa: N802
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(length) if length else b""
+        except Exception:  # noqa: BLE001
+            raw = b""
         if self.path.rstrip("/") not in ("/v1/chat/completions", "/chat/completions"):
             self._send_json(404, {"error": {"message": "not found", "type": "invalid_request_error"}})
             return
@@ -253,8 +258,6 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(401, {"error": {"message": "Authentication required", "type": "authentication_error"}})
             return
         try:
-            length = int(self.headers.get("Content-Length") or 0)
-            raw = self.rfile.read(length) if length else b"{}"
             payload = json.loads(raw or b"{}")
         except Exception as exc:  # noqa: BLE001
             self._send_json(400, {"error": {"message": f"JSON inválido: {exc}", "type": "invalid_request_error"}})

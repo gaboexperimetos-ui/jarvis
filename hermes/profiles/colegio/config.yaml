@@ -82,9 +82,9 @@ plugins:
 # Model Configuration
 # =============================================================================
 model:
-  # EXPERTO de area: usa el free mas capaz (OpenRouter). Bonsai-9b queda como
-  # ultimo recurso en fallback_providers. Verificado 2026-12-04.
-  default: "nvidia/nemotron-3-ultra-550b-a55b:free"
+  # EXPERTO de area: usa el router local free-auto (:3010) con la misma cadena
+  # de respaldo. Bonsai-9b queda como ultimo recurso.
+  default: "free-auto"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
@@ -116,7 +116,9 @@ model:
   #   It works with both no-auth and auth-enabled server modes.
   #
   # Can also be overridden for a single invocation with the --provider flag.
-  provider: "openrouter"
+  provider: "custom"
+  base_url: "http://127.0.0.1:3010/v1"
+  api_key: "${FREE_ROUTER_KEY}"
 
   # Stream API responses from the provider (default: true). The agent core
   # prefers streaming for every turn — subagents included — for liveness

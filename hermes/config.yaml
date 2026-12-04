@@ -85,10 +85,10 @@ plugins:
 # =============================================================================
   disabled: []
 model:
-  # MAESTRO = el free mas capaz y disponible (OpenRouter). Verificado 2026-12-04:
-  # nvidia/nemotron-3-ultra-550b-a55b:free responde, 1M contexto y tool_calls.
+  # MAESTRO = router local free-auto (:3010): Nemotron Ultra -> Super-VL ->
+  # Lightning -> Particle -> Ernie -> Gemma. Si uno da 429/5xx, pasa al siguiente.
   # Bonsai-9b queda como ULTIMO recurso en fallback_providers (y para lo sensible).
-  default: "nvidia/nemotron-3-ultra-550b-a55b:free"
+  default: "free-auto"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
@@ -121,7 +121,9 @@ model:
   #
   # Can also be overridden for a single invocation with the --provider flag.
   # Proveedor primario: OpenRouter (resuelve base_url y la clave OPENROUTER_API_KEY).
-  provider: "openrouter"
+  provider: "custom"
+  base_url: "http://127.0.0.1:3010/v1"
+  api_key: "${FREE_ROUTER_KEY}"
 
   # OpenRouter resuelve credenciales y contexto solo. No fijar context_length:
   # el modelo tiene 1M y Hermes lo autodetecta.
