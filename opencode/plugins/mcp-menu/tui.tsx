@@ -99,7 +99,7 @@ const PLACEHOLDERS: Record<string, string> = {
 
 function promptFor(server: Server): string {
   return (
-    `Usa el router MCP (http://127.0.0.1:3050/mcp). Para esta petición usa solo ` +
+    `Usa el router MCP (http://127.0.0.1:3050/). Para esta petición usa solo ` +
     `las tools cuyo nombre empieza por \`${server.name}_1mcp_\`.`
   )
 }
@@ -121,10 +121,15 @@ export default Plugin.define({
     let stopped = false
     async function refreshHealth() {
       try {
-        const response = await fetch("http://127.0.0.1:3050/health")
+        const response = await fetch("http://127.0.0.1:3050/admin/backends")
         const data: any = await response.json()
-        const servers = data?.servers
-        if (!stopped && servers) setHealth(`${servers.healthy}/${servers.total}`)
+        const backends = Array.isArray(data?.backends)
+          ? data.backends.filter((b: any) => b?.namespace !== "proxy")
+          : []
+        if (!stopped && backends.length) {
+          const healthy = backends.filter((b: any) => b?.healthy).length
+          setHealth(`${healthy}/${backends.length}`)
+        }
       } catch {
         if (!stopped) setHealth("off")
       }
@@ -243,7 +248,7 @@ export default Plugin.define({
           <box flexDirection="column" flexShrink={0}>
             <box onMouseDown={() => setOpen((value) => !value)}>
               <text fg={accent()}>
-                {open() ? "▾" : "▸"} MCP {health()} · 728
+                {open() ? "▾" : "▸"} MCP {health()} · 734
               </text>
             </box>
             {open() ? (
