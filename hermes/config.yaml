@@ -69,11 +69,10 @@ attachments:
 plugins:
   # Plugins opt-in: solo se cargan los listados aqui.
   enabled:
+    - advanced-delegation
     - escalado-local
-    - whatsapp-triage
     - vault-memory
-  # Margen para que el plugin de escalado consulte al modelo local y devuelva
-  # su respuesta antes de que el hook se abandone (segundos).
+    - whatsapp-triage
   hook_callback_timeout: 200
   # Deadline for each Git clone, fetch or checkout during plugin install. Default: 300
   # seconds. Subdirectory installs download only that folder.
@@ -83,11 +82,12 @@ plugins:
 # =============================================================================
 # Model Configuration
 # =============================================================================
+  disabled: []
 model:
-  # Cerebro LOCAL (llama.cpp, 0 EUR, privado). Verificado 2026-11-23: SI hace
-  # function calling (tool_calls) y soporta el bucle tool->respuesta con streaming.
-  # OpenRouter free queda como respaldo en fallback_providers.
-  default: "bonsai-9b"
+  # MAESTRO = el free mas capaz y disponible (OpenRouter). Verificado 2026-12-04:
+  # nvidia/nemotron-3-ultra-550b-a55b:free responde, 1M contexto y tool_calls.
+  # Bonsai-9b queda como ULTIMO recurso en fallback_providers (y para lo sensible).
+  default: "nvidia/nemotron-3-ultra-550b-a55b:free"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
@@ -119,13 +119,11 @@ model:
   #   It works with both no-auth and auth-enabled server modes.
   #
   # Can also be overridden for a single invocation with the --provider flag.
-  provider: "llamacpp"
+  # Proveedor primario: OpenRouter (resuelve base_url y la clave OPENROUTER_API_KEY).
+  provider: "openrouter"
 
-  # Router local llama.cpp (OpenAI-compatible). Clave dummy: el router no la exige.
-  api_key: "sk-local"
-  base_url: "http://127.0.0.1:8004/v1"
-  # Contexto real del router: 262144; dejamos margen para generacion.
-  context_length: 262144
+  # OpenRouter resuelve credenciales y contexto solo. No fijar context_length:
+  # el modelo tiene 1M y Hermes lo autodetecta.
 
   # Stream API responses from the provider (default: true). The agent core
   # prefers streaming for every turn — subagents included — for liveness
@@ -1859,7 +1857,7 @@ stt:
   #   plugin providers       -> `prompt` in `**extra`; plugin owns limits
   # prompt: "Hermes, Teknium, Nous Research, kanban"
   local:
-    model: "base"              # tiny | base | small | medium | large-v3 | turbo
+    model: "turbo"             # tiny | base | small | medium | large-v3 | turbo (mejor español)
     device: "cpu"              # la GPU esta ocupada por el modelo local; en CPU no hay OOM
     compute_type: "int8"       # rapido y ligero en CPU
     # language: ""             # blank = inherit stt.language; set "en", "es", "fr", etc. to force
@@ -1986,7 +1984,21 @@ code_execution:
 # The delegate_task tool spawns child agents with isolated context.
 # Supports single tasks and batch mode (default 3 parallel, configurable).
 delegation:
-  # backend: "default"                        # Strategy routing each delegate_task task: "default" = the keys below,
+  # Grados 2 y 3: el maestro delega en perfiles expertos; cada uno usa su
+  # propio modelo, credenciales, SOUL.md, skills y herramientas (CLIs).
+  backend: "profile_routes"
+  max_spawn_depth: 3
+  max_concurrent_children: 10
+  backends:
+    profile_routes:
+      profiles:
+        - name: codigo
+          description: "Codigo: implementa, refactoriza, ejecuta tests y lanza CLIs (opencode, kilo, claude, gh)."
+        - name: economia
+          description: "Economia y finanzas: hojas de calculo, presupuestos, analisis y notas."
+        - name: colegio
+          description: "Colegio: horario, tareas, Mikareno y study-platform. Aislado de lo personal."
+  # Strategy routing each delegate_task task: "default" = the keys below,
                                               # else the parent's route. model_map / profile_routes come from the
                                               # advanced-delegation plugin; a backend that is missing, disabled or
                                               # unavailable fails closed (tool error naming it; /delegation default or
@@ -2531,13 +2543,22 @@ updates:
 #   # that expires mid-session. For a single provider whose token needs
 #   # re-minting during a session, use `providers.<name>.key_cmd` instead.
 
-# --- anadido 2026-11-20: cadena de fallback ---
-# Primario: nvidia/nemotron-3-ultra-550b-a55b:free (OpenRouter).
-# Fallback: el router llama.cpp local en 8004, si OpenRouter se agota o falla.
+# --- Cadena de fallback multi-API (actualizada 2026-12-04) ---
+# 1) OpenRouter: segundo free de 1M (misma API, por si el primario falla).
+# 2) FreeLLMAPI local (:3001) con el modelo "fusion" (API distinta; verificado).
+# 3) Bonsai-9b local en :8004 (ULTIMO recurso; sin censura; siempre disponible).
 fallback_providers:
   - provider: "openrouter"
     model: "nvidia/nemotron-3.5-super-vl:free"
     base_url: "https://openrouter.ai/api/v1"
+  - provider: "custom"
+    model: "fusion"
+    base_url: "http://127.0.0.1:3001/v1"
+    api_key: "${FREELMAPI_API_KEY}"
+  - provider: "custom"
+    model: "bonsai-9b"
+    base_url: "http://127.0.0.1:8004/v1"
+    api_key: "sk-local"
 
 # Servidor llama.cpp externo ya en marcha (router.ini) en :8004.
 # Permite que el cerebro local se detecte como "encendido" sin que Hermes lo gestione.

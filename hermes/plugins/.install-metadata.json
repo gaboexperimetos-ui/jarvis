@@ -1,0 +1,14 @@
+{
+  "advanced-delegation": {
+    "catalog": {
+      "name": "advanced-delegation",
+      "pin": "610da681bc9d1ce86b7ce600ace33d3e614d09c9",
+      "repo": "https://github.com/NousResearch/hermes-official-plugins",
+      "sha": "610da681bc9d1ce86b7ce600ace33d3e614d09c9",
+      "tier": "official"
+    },
+    "pinned": true,
+    "revision": "610da681bc9d1ce86b7ce600ace33d3e614d09c9",
+    "source": "https://github.com/NousResearch/hermes-official-plugins#advanced-delegation"
+  }
+}
