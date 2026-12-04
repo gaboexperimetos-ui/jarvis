@@ -148,13 +148,11 @@ entorno (fuera de este archivo) bloquee algo explícitamente por sí mismo — y
 | id | alias | ctx real | tok/s gen | pp tok/s | rol |
 |---|---|---|---|---|---|
 | `bonsai-9b` | `bonsai` | 262144 | 115-120 (ctx corto) | 393 | **default** rápido y fiable |
-| `qwen36-35b` | `qwen36` | 131072 | 13-30 (ctx corto) | ~190 (warm) | opcional, mejor código/razonamiento |
 
 - **Default: Bonsai 2 9B ternario**, `PTQ1_0` (2,0 GB) + LoRA uncensored (`--lora-scaled ...:1`, 3,2 MB). Base Qwen3.5-9B, contexto nativo maximo 262144. VRAM medida con 262144 + LoRA: **4635 MiB usados** (quedan ~1,2 GB libres).
 - **Requiere el fork de PrismML** (`/home/gabo/bonsai/bin/llama-prism-b12232-f702476`): el build stock de `llama.cpp-new` no tiene kernels ternarios TQ1_0 en CUDA, solo Q2_0. El `override.conf` del servicio fija `LD_LIBRARY_PATH` a ese directorio y usa ese `llama-server`.
 - El preset `[bonsai-9b]` vive en `router.ini` con `ctx-size = 262144`, `n-gpu-layers = auto`, `flash-attn = on`, `cache-type-k/v = q4_0`, `batch-size = 512`, `chat-template-kwargs = {"enable_thinking":false}`, `temp = 1.0`, `top-k = 20`, `top-p = 0.95`, `min-p = 0.0`, `repeat-penalty = 1.05`. **`auto` es a proposito**: si otro proceso (p. ej. un juego) ocupa VRAM, el 9B hace offload y sigue cargando en vez de fallar con OOM.
 - El preset `[deepseek-v4pro]` se elimino de `router.ini` (el GGUF sigue en disco como respaldo). Rollback: `router.ini.bak-pre-bonsai-*` y `override.conf.bak-pre-bonsai-*`.
-- Preset `[qwen36-35b]` (opcional): Qwen3.6-35B-A3B MoE (3B activos) IQ2_XXS, `cpu-moe = 1`, ctx 131072, KV q4_0. Usa el build stock `llama.cpp-new`, NO el fork ternario. Expertos en RAM, atencion/KV en GPU. Medido: 4.633 MiB VRAM al cargar (1.5 GB libres), prefill 194 t/s warm, gen 13-30 t/s (ctx corto). Tool calling verificado.
 - **`batch-size = 512` / `ubatch-size = 512`**: mejor prefill. No lo bajes a 32. El `ExecStart` NO debe llevar `-b`/`-ub`, porque el CLI pisa el preset.
 - Los tokens/s bajan al llenar el contexto: cada token relee todo el KV. Los 119,6 tok/s son con contexto corto.
 - **KV siempre `q4_0`**: con q8_0 no cabe el contexto.
@@ -169,13 +167,12 @@ entorno (fuera de este archivo) bloquee algo explícitamente por sí mismo — y
 - `/home/gabo/bonsai/models/9b/Ternary-Bonsai-2-9B-PTQ1_0.gguf` (2,0 GB, activo)
 - `/home/gabo/bonsai/models/9b/Ternary-Bonsai-2-9B-Uncensored-LoRA.gguf` (3,2 MB, activo)
 - `/opt/models/qwen3.5-4b-dsv4-unc-gguf/DeepSeek-V4-Pro-Qwen3.5-4B-UNCENSORED-heretic.Q4_K_M.gguf` (2,78 GB, respaldo; ya sin preset)
-- `/home/gabo/bonsai/models/qwen36-35b/Qwen3.6-35B-A3B-UD-IQ2_XXS.gguf` (10,8 GB, preset opcional `qwen36-35b`)
 - Borrados a proposito: Qwen3.8 (daba respuestas raras), MiMo oficial y heretic, Ornith, Qwen2.5-coder, Spark, LFM3 Q4. **No los busques ni los descargues de nuevo sin que se pida.**
 
 ### OpenCode
 
 - Config: `~/.config/opencode/opencode.json` (proveedor `local`), `cli.json` (TUI), este `AGENTS.md`.
-- Proveedor `local` -> router 8004. Modelos: `local/bonsai-9b` (256K, rápido y fiable, **default**) y `local/qwen36-35b` (128K, MoE 3B activos, mejor código/razonamiento, opcional).
+- Proveedor `local` -> router 8004. Modelo único: `local/bonsai-9b` (256K, rápido y fiable, **default**).
 - Agentes locales: `rapido` y `local`, los dos con `local/bonsai-9b` y acceso completo a herramientas.
 - El plugin `loop` de `cli.json` usa `local/bonsai-9b` como judge.
 - Hay **9 MCP** configurados: genoffice, mikareno, rea, freecad, blender, shopify, facebook, meta-ads, servers. Si dudas, lee `opencode.json` antes de afirmar cual falta.
