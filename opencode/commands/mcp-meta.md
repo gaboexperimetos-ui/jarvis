@@ -2,7 +2,7 @@
 description: "Meta: Ads oficial, wrapper y Facebook"
 ---
 
-Usa el router MCP (http://127.0.0.1:3050/mcp). Para esta petición usa solo
+Usa el router MCP (http://127.0.0.1:3050/). Para esta petición usa solo
 las tools cuyo nombre empieza por `metaofficial_1mcp_`, `metaads_1mcp_`, `facebook_1mcp_`.
 
 Petición: $ARGUMENTS

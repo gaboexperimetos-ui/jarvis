@@ -85,8 +85,8 @@ plugins:
 # =============================================================================
   disabled: []
 model:
-  # MAESTRO = router local free-auto (:3010): Nemotron Ultra -> Super-VL ->
-  # Lightning -> Particle -> Ernie -> Gemma. Si uno da 429/5xx, pasa al siguiente.
+  # MAESTRO = router local free-auto (:3010): Ernie 5.5 -> Nemotron Ultra ->
+  # Super-VL -> Lightning -> Particle -> Gemma. Si uno da 429/5xx, pasa al siguiente.
   # Bonsai-9b queda como ULTIMO recurso en fallback_providers (y para lo sensible).
   default: "free-auto"
 
@@ -2575,9 +2575,9 @@ onboarding:
     busy_input_prompt: true
 
 mcp_servers:
-  # Un solo endpoint: el router 1MCP agrega los 17 backends.
+  # Un solo endpoint: mcp-proxy (Rust) agrega los 17 backends.
   router:
-    url: "http://127.0.0.1:3050/mcp"
+    url: "http://127.0.0.1:3050/"
     connect_timeout: 60
     timeout: 300
     keepalive_interval: 60

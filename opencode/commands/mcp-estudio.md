@@ -2,7 +2,7 @@
 description: "Estudio: plataforma NOVA y Mikareno"
 ---
 
-Usa el router MCP (http://127.0.0.1:3050/mcp). Para esta petición usa solo
+Usa el router MCP (http://127.0.0.1:3050/). Para esta petición usa solo
 las tools cuyo nombre empieza por `studyplatform_1mcp_`, `mikareno_1mcp_`.
 
 Petición: $ARGUMENTS

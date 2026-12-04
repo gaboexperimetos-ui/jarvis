@@ -2,7 +2,7 @@
 description: "3D y CAD: Blender y FreeCAD"
 ---
 
-Usa el router MCP (http://127.0.0.1:3050/mcp). Para esta petición usa solo
+Usa el router MCP (http://127.0.0.1:3050/). Para esta petición usa solo
 las tools cuyo nombre empieza por `blender_1mcp_`, `freecad_1mcp_`.
 
 Petición: $ARGUMENTS
