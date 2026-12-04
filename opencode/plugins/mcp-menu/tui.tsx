@@ -113,7 +113,9 @@ export default Plugin.define({
     const okColor = () => theme?.text?.success?.base ?? theme?.text?.base
 
     const [open, setOpen] = createSignal(false)
-    const [expanded, setExpanded] = createSignal<Record<string, boolean>>({})
+    const [expanded, setExpanded] = createSignal<Record<string, boolean>>(
+      Object.fromEntries(SECTIONS.map((section) => [section.name, true])),
+    )
     const [health, setHealth] = createSignal("…")
 
     let stopped = false
