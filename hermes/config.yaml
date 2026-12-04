@@ -1561,9 +1561,9 @@ gateway:
 #
 platform_toolsets:
   cli: [hermes-cli]
-  telegram: [hermes-telegram, mikareno, gmail, study-platform, gdrive, gdocs, gsheets, gforms, gslides, genoffice, shopify, facebook, metaads, rea, freecad, blender, meta-official, google-extra]
+  telegram: [hermes-telegram, router]
   discord: [hermes-discord]
-  whatsapp: [hermes-whatsapp, mikareno, gmail, study-platform, gdrive, gdocs, gsheets, gforms, gslides, genoffice, shopify, facebook, metaads, rea, freecad, blender, meta-official, google-extra]
+  whatsapp: [hermes-whatsapp, router]
   slack: [hermes-slack]
   signal: [hermes-signal]
   qqbot: [hermes-qqbot]
@@ -2551,94 +2551,13 @@ onboarding:
     busy_input_prompt: true
 
 mcp_servers:
-  study-platform:
-    url: "http://127.0.0.1:3100/mcp"
-    headers:
-      X-API-Key: "${STUDY_PLATFORM_MCP_KEY}"
-    connect_timeout: 30
-  mikareno:
-    url: http://127.0.0.1:8080/mcp
-    connect_timeout: 30
+  # Un solo endpoint: el router 1MCP agrega los 17 backends.
+  router:
+    url: "http://127.0.0.1:3050/mcp"
+    connect_timeout: 60
+    timeout: 300
     keepalive_interval: 60
-  gmail:
-    command: mcp-google-gmail
-    env:
-      GOOGLE_GMAIL_CLIENT_ID: "${GOOGLE_GMAIL_CLIENT_ID}"
-      GOOGLE_GMAIL_CLIENT_SECRET: "${GOOGLE_GMAIL_CLIENT_SECRET}"
-      GOOGLE_GMAIL_REFRESH_TOKEN: "${GOOGLE_GMAIL_REFRESH_TOKEN}"
-  gdrive:
-    command: mcp-google-drive
-    env:
-      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID}"
-      GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET}"
-      GOOGLE_REFRESH_TOKEN: "${GOOGLE_REFRESH_TOKEN}"
-  gdocs:
-    command: mcp-google-docs
-    env:
-      GOOGLE_DOCS_CLIENT_ID: "${GOOGLE_CLIENT_ID}"
-      GOOGLE_DOCS_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET}"
-      GOOGLE_DOCS_REFRESH_TOKEN: "${GOOGLE_REFRESH_TOKEN}"
-  gsheets:
-    command: mcp-google-sheets
-    env:
-      GOOGLE_SHEETS_CLIENT_ID: "${GOOGLE_CLIENT_ID}"
-      GOOGLE_SHEETS_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET}"
-      GOOGLE_SHEETS_REFRESH_TOKEN: "${GOOGLE_REFRESH_TOKEN}"
-  gforms:
-    command: mcp-google-forms
-    env:
-      GOOGLE_FORMS_CLIENT_ID: "${GOOGLE_CLIENT_ID}"
-      GOOGLE_FORMS_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET}"
-      GOOGLE_FORMS_REFRESH_TOKEN: "${GOOGLE_REFRESH_TOKEN}"
-  gslides:
-    command: mcp-google-slides
-    env:
-      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID}"
-      GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET}"
-      DOTENV_CONFIG_QUIET: "true"
-  genoffice:
-    command: /opt/GenOffice/resources/cli/genoffice
-    args: ["mcp"]
-  shopify:
-    command: /usr/bin/node
-    args: ["/home/gabo/proyectos/shopify-mcp/src/server.js"]
-    env:
-      PATH: "/usr/local/bin:/usr/bin:/bin"
-  facebook:
-    command: bash
-    args: ["/home/gabo/proyectos/facebook-mcp/run.sh"]
-  metaads:
-    command: bash
-    args: ["/home/gabo/meta-ads-mcp-server/run.sh"]
-  rea:
-    command: /home/gabo/.npm-global/bin/rea
-    args: ["mcp"]
-    env:
-      JAVA_HOME: "/home/gabo/jdk-21"
-      GHIDRA_INSTALL_DIR: "/home/gabo/ghidra-tmp/ghidra_12.1.4_PUBLIC"
-      REA_JADX_MCP_JAR: "/home/gabo/.local/jadx/jadx-headless-mcp-0.7.1-all.jar"
-      REA_APKTOOL_JAR: "/home/gabo/.local/apktool/apktool_2.9.3.jar"
-      PATH: "/home/gabo/jdk-21/bin:/home/gabo/.local/android/platform-tools:/home/gabo/.local/bin:/home/gabo/.npm-global/bin:/usr/local/bin:/usr/bin:/bin"
-      PYTHONPATH: "/home/gabo/.local/lib/python3.14/site-packages"
-      REA_KUNA_COMMAND: "/home/gabo/.local/kuna/kuna-v1.992-linux-x86_64/kuna"
-      HOPPER_LAUNCHER_PATH: "/home/gabo/.local/hopper/bin/Hopper"
-  freecad:
-    command: /bin/bash
-    args: ["-c", "exec /home/gabo/.local/share/freecad-mcp/.venv/bin/freecad-mcp --freecadcmd /home/gabo/.local/bin/freecadcmd 2>/dev/null"]
-    env:
-      FREECAD_PATH: "/home/gabo/.local/opt/freecad-1.1.4/usr/bin/freecad"
-      FREECADCMD: "/home/gabo/.local/opt/freecad-1.1.4/usr/bin/freecadcmd"
-      PATH: "/home/gabo/.local/bin:/home/gabo/.local/share/freecad-mcp/.venv/bin:/usr/local/bin:/usr/bin:/bin"
-  blender:
-    command: /home/gabo/.local/bin/blender-mcp
-  meta-official:
-    url: "https://mcp.facebook.com/ads"
-    headers:
-      Authorization: "Bearer ${META_MCP_TOKEN}"
-    connect_timeout: 30
-  google-extra:
-    command: /usr/bin/python3
-    args: ["/home/gabo/.config/opencode/mcp/google-extra.py"]
+
 tts:
   provider: piper
   keep_warm_seconds: 60
