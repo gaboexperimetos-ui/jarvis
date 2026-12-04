@@ -57,8 +57,30 @@ TTS_DIR = Path(os.environ.get(
     "JARVIS_TTS_DIR",
     str(HERMES_HOME / "cache" / "piper-voices" / "vits-piper-es_ES-miro-high"),
 ))
+TTS_MODEL = os.environ.get("JARVIS_TTS_MODEL", "es_ES-miro-high.onnx")
 TTS_LENGTH_SCALE = float(os.environ.get("JARVIS_TTS_LENGTH_SCALE", "1.15"))
 TTS_SPEED = float(os.environ.get("JARVIS_TTS_SPEED", "0.9"))
+
+
+def _api_key() -> str:
+    key = os.environ.get("JARVIS_API_KEY", "").strip()
+    if key:
+        return key
+    try:
+        for line in (HERMES_HOME / ".env").read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("FREE_ROUTER_KEY="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return ""
+
+
+def _req_headers() -> dict:
+    headers = {"Content-Type": "application/json"}
+    key = _api_key()
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
+    return headers
 
 VOSK_DIR = Path(os.environ.get(
     "JARVIS_VOSK_DIR",
@@ -124,7 +146,7 @@ _DATE_INTENT = re.compile(
 )
 
 SYSTEM_PROMPT = (
-    "Eres JARVIS, el asistente personal de Gabo. Hablas español de España y le "
+    "Eres JARVIS, el asistente personal de Gabo. Hablas español neutro y le "
     "tratas siempre de usted, con un tono breve, cálido y directo, como un mayordomo "
     "competente. Tus respuestas se leen en voz alta: no uses markdown, listas, "
     "viñetas, emojis ni símbolos raros. Responde en UNA sola frase corta, de treinta "
@@ -431,7 +453,7 @@ def _ask(text: str) -> str:
     req = urllib.request.Request(
         f"{BASE_URL}/chat/completions",
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers=_req_headers(),
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=180) as resp:
@@ -454,7 +476,7 @@ def _build_tts():
     cfg = sherpa_onnx.OfflineTtsConfig(
         model=sherpa_onnx.OfflineTtsModelConfig(
             vits=sherpa_onnx.OfflineTtsVitsModelConfig(
-                model=str(TTS_DIR / "es_ES-miro-high.onnx"),
+                model=str(TTS_DIR / TTS_MODEL),
                 tokens=str(TTS_DIR / "tokens.txt"),
                 data_dir=str(TTS_DIR / "espeak-ng-data"),
                 length_scale=TTS_LENGTH_SCALE,
@@ -564,7 +586,7 @@ def _ask_stream(text: str):
     req = urllib.request.Request(
         f"{BASE_URL}/chat/completions",
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers=_req_headers(),
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=180) as resp:
