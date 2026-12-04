@@ -1,9 +1,9 @@
 {
-  "last_report_path": "/home/gabo/.hermes/logs/curator/20261127-154906",
-  "last_run_at": "2026-11-27T15:49:06.169492+00:00",
-  "last_run_duration_seconds": 0.199414,
+  "last_report_path": "/home/gabo/.hermes/profiles/economia/logs/curator/20261204-160807",
+  "last_run_at": "2026-12-04T16:08:07.575047+00:00",
+  "last_run_duration_seconds": 0.75024,
   "last_run_summary": "auto: no changes; llm: skipped (consolidation off)",
   "last_run_summary_shown_at": "2026-11-27T15:49:06.169492+00:00",
   "paused": false,
-  "run_count": 1
+  "run_count": 2
 }
