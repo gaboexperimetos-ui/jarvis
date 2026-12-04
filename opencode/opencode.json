@@ -344,6 +344,26 @@
             "input": 0,
             "output": 0
           }
+        },
+        "qwen36-35b": {
+          "name": "qwen36-35b (MoE 35B/3B IQ2_XXS, 32K, código)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
         }
       }
     },
