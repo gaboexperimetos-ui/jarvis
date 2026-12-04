@@ -1,80 +1,106 @@
 import { createSignal } from "solid-js"
 import { Plugin } from "@opencode/plugin/tui"
 
-// Menú MCP en la barra lateral.
+// Menú MCP en la barra lateral, en dos niveles.
 //
-//   Clic en "MCP"  -> despliega / pliega las secciones
-//   Clic en sección -> pide la petición y la envía con el prefijo restringido
-//   /mcp            -> abre el mismo menú como diálogo de selección
+//   Clic en "MCP"      -> despliega / pliega las categorías
+//   Clic en categoría  -> despliega sus servidores
+//   Clic en servidor   -> pide la petición y la envía restringida a ese backend
+//   /mcp               -> el mismo recorrido como diálogos
 //
 // No registra los 17 backends: el router es un solo servidor MCP para OpenCode.
-// Las secciones solo agrupan prefijos de tools ({servidor}_1mcp_{tool}).
+// Solo agrupa los prefijos de tools ({servidor}_1mcp_{tool}).
 
-type Section = {
-  name: string
-  label: string
-  prefixes: string[]
-  count: number
-  placeholder: string
-}
+type Server = { name: string; label: string; count: number }
+type Section = { name: string; label: string; count: number; servers: Server[] }
 
 const SECTIONS: Section[] = [
   {
     name: "google",
     label: "Google",
-    prefixes: ["gmail", "gdrive", "gdocs", "gsheets", "gforms", "gslides", "googleextra"],
     count: 164,
-    placeholder: "correo, archivos, documentos, hojas, formularios o presentaciones",
+    servers: [
+      { name: "gmail", label: "Gmail", count: 24 },
+      { name: "gdrive", label: "Drive", count: 15 },
+      { name: "gdocs", label: "Docs", count: 27 },
+      { name: "gsheets", label: "Sheets", count: 26 },
+      { name: "gforms", label: "Forms", count: 19 },
+      { name: "gslides", label: "Slides", count: 38 },
+      { name: "googleextra", label: "Extra", count: 15 },
+    ],
   },
   {
     name: "meta",
     label: "Meta",
-    prefixes: ["metaofficial", "metaads", "facebook"],
     count: 179,
-    placeholder: "cuentas, campañas, anuncios o Facebook",
+    servers: [
+      { name: "metaofficial", label: "Ads oficial", count: 118 },
+      { name: "metaads", label: "Ads wrapper", count: 54 },
+      { name: "facebook", label: "Facebook", count: 7 },
+    ],
   },
   {
     name: "estudio",
     label: "Estudio",
-    prefixes: ["studyplatform", "mikareno"],
     count: 86,
-    placeholder: "notas, horario o tareas de la plataforma",
+    servers: [
+      { name: "studyplatform", label: "Plataforma NOVA", count: 53 },
+      { name: "mikareno", label: "Mikareno", count: 33 },
+    ],
   },
   {
     name: "oficina",
     label: "Oficina",
-    prefixes: ["genoffice"],
     count: 30,
-    placeholder: "crear o editar docx, xlsx, pptx o pdf",
+    servers: [{ name: "genoffice", label: "GenOffice", count: 30 }],
   },
   {
     name: "3d",
     label: "3D / CAD",
-    prefixes: ["blender", "freecad"],
     count: 26,
-    placeholder: "escena, objeto, render o pieza CAD",
+    servers: [
+      { name: "freecad", label: "FreeCAD", count: 17 },
+      { name: "blender", label: "Blender", count: 9 },
+    ],
   },
   {
     name: "tienda",
     label: "Tienda",
-    prefixes: ["shopify"],
     count: 14,
-    placeholder: "productos, pedidos, inventario o descuentos",
+    servers: [{ name: "shopify", label: "Shopify", count: 14 }],
   },
   {
     name: "rea",
     label: "REA",
-    prefixes: ["rea"],
     count: 229,
-    placeholder: "binario, página o artefacto que quieras analizar",
+    servers: [{ name: "rea", label: "Ingeniería inversa", count: 229 }],
   },
 ]
 
-function promptFor(section: Section): string {
-  const prefixes = section.prefixes.map((p) => `\`${p}_1mcp_\``).join(", ")
+const PLACEHOLDERS: Record<string, string> = {
+  gmail: "buscar, leer o enviar correo",
+  gdrive: "buscar o mover archivos",
+  gdocs: "leer o editar un documento",
+  gsheets: "leer o escribir en una hoja",
+  gforms: "crear o revisar un formulario",
+  gslides: "crear o editar una presentación",
+  googleextra: "otra herramienta de Google",
+  metaofficial: "cuentas, campañas o anuncios",
+  metaads: "campañas o anuncios",
+  facebook: "páginas o publicaciones",
+  studyplatform: "notas, horario o tareas",
+  mikareno: "horario, calificaciones o tareas",
+  genoffice: "crear o editar docx, xlsx, pptx o pdf",
+  freecad: "pieza o modelo CAD",
+  blender: "escena, objeto o render",
+  shopify: "productos, pedidos o inventario",
+  rea: "binario, página o artefacto a analizar",
+}
+
+function promptFor(server: Server): string {
   return (
     `Usa el router MCP (http://127.0.0.1:3050/mcp). Para esta petición usa solo ` +
-    `las tools cuyo nombre empieza por ${prefixes}.`
+    `las tools cuyo nombre empieza por \`${server.name}_1mcp_\`.`
   )
 }
 
@@ -87,6 +113,7 @@ export default Plugin.define({
     const okColor = () => theme?.text?.success?.base ?? theme?.text?.base
 
     const [open, setOpen] = createSignal(false)
+    const [expanded, setExpanded] = createSignal<Record<string, boolean>>({})
     const [health, setHealth] = createSignal("…")
 
     let stopped = false
@@ -103,6 +130,10 @@ export default Plugin.define({
     void refreshHealth()
     const timer = setInterval(() => void refreshHealth(), 15_000)
 
+    function toggleSection(name: string) {
+      setExpanded((current) => ({ ...current, [name]: !current[name] }))
+    }
+
     function routeSession(): string | undefined {
       const current: any = context.route.current
       return current?.name === "session" ? current.params?.sessionID : undefined
@@ -112,15 +143,15 @@ export default Plugin.define({
       context.ui.toast({ variant, message, duration: 4000 })
     }
 
-    async function send(section: Section, sessionID: string | undefined, request: string) {
+    async function send(server: Server, sessionID: string | undefined, request: string) {
       const target = sessionID ?? routeSession()
       if (!target) {
         toast("Abre una sesión primero", "warning")
         return
       }
       const text = request.trim()
-        ? `${promptFor(section)}\n\nPetición: ${request.trim()}`
-        : `${promptFor(section)}\n\nElige la tool adecuada y pregúntame qué necesito antes de actuar.`
+        ? `${promptFor(server)}\n\nPetición: ${request.trim()}`
+        : `${promptFor(server)}\n\nElige la tool adecuada y pregúntame qué necesito antes de actuar.`
       try {
         await context.client.session.prompt({ sessionID: target, text })
       } catch (error: any) {
@@ -128,18 +159,46 @@ export default Plugin.define({
       }
     }
 
-    function ask(section: Section, sessionID?: string) {
+    function ask(server: Server, sessionID?: string) {
       const DialogPrompt = context.ui.DialogPrompt
       context.ui.dialog.replace(
         () => (
           <DialogPrompt
-            title={`MCP · ${section.label} (${section.count} tools)`}
-            placeholder={section.placeholder}
+            title={`MCP · ${server.label} (${server.count} tools)`}
+            placeholder={PLACEHOLDERS[server.name] ?? "qué necesitas"}
             onConfirm={(value: string) => {
               context.ui.dialog.clear()
-              void send(section, sessionID, value)
+              void send(server, sessionID, value)
             }}
             onCancel={() => context.ui.dialog.clear()}
+          />
+        ),
+        () => context.ui.dialog.clear(),
+      )
+    }
+
+    function askSection(section: Section, sessionID?: string) {
+      const DialogSelect = context.ui.DialogSelect
+      context.ui.dialog.replace(
+        () => (
+          <DialogSelect
+            title={`MCP · ${section.label} (${section.count} tools)`}
+            placeholder="Filtra un servidor"
+            options={section.servers.map((server) => ({
+              title: `${server.label} · ${server.count} tools`,
+              value: server.name,
+              description: PLACEHOLDERS[server.name],
+              onSelect: () => {
+                context.ui.dialog.clear()
+                ask(server, sessionID)
+              },
+            }))}
+            onSelect={(option: any) => {
+              const server = section.servers.find((s) => s.name === option?.value)
+              if (!server) return
+              context.ui.dialog.clear()
+              ask(server, sessionID)
+            }}
           />
         ),
         () => context.ui.dialog.clear(),
@@ -151,22 +210,22 @@ export default Plugin.define({
       context.ui.dialog.replace(
         () => (
           <DialogSelect
-            title="MCP · secciones"
-            placeholder="Filtra una sección"
+            title="MCP · categorías"
+            placeholder="Filtra una categoría"
             options={SECTIONS.map((section) => ({
               title: `${section.label} · ${section.count} tools`,
               value: section.name,
-              description: section.placeholder,
+              description: `${section.servers.length} ${section.servers.length === 1 ? "servidor" : "servidores"}`,
               onSelect: () => {
                 context.ui.dialog.clear()
-                ask(section)
+                askSection(section)
               },
             }))}
             onSelect={(option: any) => {
               const section = SECTIONS.find((s) => s.name === option?.value)
               if (!section) return
               context.ui.dialog.clear()
-              ask(section)
+              askSection(section)
             }}
           />
         ),
@@ -182,21 +241,33 @@ export default Plugin.define({
           <box flexDirection="column" flexShrink={0}>
             <box onMouseDown={() => setOpen((value) => !value)}>
               <text fg={accent()}>
-                {open() ? "▾" : "▸"} MCP {health()}
+                {open() ? "▾" : "▸"} MCP {health()} · 728
               </text>
             </box>
             {open() ? (
               <box flexDirection="column" flexShrink={0}>
                 {SECTIONS.map((section) => (
-                  <box onMouseDown={() => ask(section, sessionID)}>
-                    <text fg={muted()}>
-                      {"  "}
-                      {section.label} · {section.count}
-                    </text>
+                  <box flexDirection="column" flexShrink={0}>
+                    <box onMouseDown={() => toggleSection(section.name)}>
+                      <text fg={accent()}>
+                        {"  "}
+                        {expanded()[section.name] ? "▾" : "▸"} {section.label} · {section.count}
+                      </text>
+                    </box>
+                    {expanded()[section.name]
+                      ? section.servers.map((server) => (
+                          <box onMouseDown={() => ask(server, sessionID)}>
+                            <text fg={muted()}>
+                              {"      "}
+                              {server.label} · {server.count}
+                            </text>
+                          </box>
+                        ))
+                      : null}
                   </box>
                 ))}
                 <box onMouseDown={choose}>
-                  <text fg={okColor()}>{"  "}⌘ menú completo</text>
+                  <text fg={okColor()}>{"  "}⌘ buscador</text>
                 </box>
               </box>
             ) : null}
@@ -215,10 +286,10 @@ export default Plugin.define({
             {
               id: "mcp-menu.open",
               title: "Abrir menú MCP",
-              description: "Selecciona una sección del router MCP y pide tu tarea",
+              description: "Elige categoría, servidor y pide tu tarea",
               group: "MCP",
               palette: true,
-              slash: { name: "mcp", aliases: ["mcps-menu", "mcp-menu"] },
+              slash: { name: "mcp", aliases: ["mcp-menu"] },
               run: () => choose(),
             },
           ],
