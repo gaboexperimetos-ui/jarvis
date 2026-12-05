@@ -85,10 +85,9 @@ plugins:
 # =============================================================================
   disabled: []
 model:
-  # MAESTRO = router local free-auto (:3010): Ernie 5.5 -> Nemotron Ultra ->
-  # Super-VL -> Lightning -> Particle -> Gemma. Si uno da 429/5xx, pasa al siguiente.
-  # Bonsai-9b queda como ULTIMO recurso en fallback_providers (y para lo sensible).
-  default: "free-auto"
+  # MAESTRO = Qwen4-35B-A3B uncensored (Strata :8083, 128K). Local y sin censura.
+  # Fallbacks: free-router :3010, OpenRouter free y Bonsai :8004 (al final).
+  default: "qwen4-35b-a3b-custom-qwen4-unc"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
@@ -122,8 +121,8 @@ model:
   # Can also be overridden for a single invocation with the --provider flag.
   # Proveedor primario: OpenRouter (resuelve base_url y la clave OPENROUTER_API_KEY).
   provider: "custom"
-  base_url: "http://127.0.0.1:3010/v1"
-  api_key: "${FREE_ROUTER_KEY}"
+  base_url: "http://127.0.0.1:8083/v1"
+  api_key: "sk-local"
 
   # OpenRouter resuelve credenciales y contexto solo. No fijar context_length:
   # el modelo tiene 1M y Hermes lo autodetecta.
@@ -1826,7 +1825,7 @@ platform_toolsets:
 # Providers: local (free, faster-whisper) | groq (free tier) | openai (Whisper API) | mistral (Voxtral Transcribe)
 # Set the corresponding API key in .env: GROQ_API_KEY, OPENAI_API_KEY, or MISTRAL_API_KEY.
 stt:
-  enabled: true
+  enabled: false
   provider: "local"          # faster-whisper en CPU: la GPU esta ocupada por el modelo local
   # --- Cloud pre-upload silence trim (groq/openai/mistral/xai/elevenlabs/deepinfra) ---
   # Local whisper gets Silero VAD; cloud endpoints otherwise receive raw audio —
@@ -2555,6 +2554,10 @@ fallback_providers:
     model: "nvidia/nemotron-3.5-super-vl:free"
     base_url: "https://openrouter.ai/api/v1"
   - provider: "custom"
+    model: "free-auto"
+    base_url: "http://127.0.0.1:3010/v1"
+    api_key: "${FREE_ROUTER_KEY}"
+  - provider: "custom"
     model: "bonsai-9b"
     base_url: "http://127.0.0.1:8004/v1"
     api_key: "sk-local"
@@ -2562,7 +2565,7 @@ fallback_providers:
 # Servidor llama.cpp externo ya en marcha (router.ini) en :8004.
 # Permite que el cerebro local se detecte como "encendido" sin que Hermes lo gestione.
 local_runtime:
-  detect_ports: [8004]
+  detect_ports: [8083, 8004]
 approvals:
   mode: smart
   timeout: 300
@@ -2595,9 +2598,9 @@ auxiliary:
     model: nvidia/nemotron-3.5-super-vl:free
     timeout: 60
   goal_judge:
-    provider: llamacpp
-    model: bonsai-9b
-    base_url: "http://127.0.0.1:8004/v1"
+    provider: custom
+    model: qwen4-35b-a3b-custom-qwen4-unc
+    base_url: "http://127.0.0.1:8083/v1"
     api_key: sk-local
     timeout: 60
 wake_word:

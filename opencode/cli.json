@@ -21,8 +21,8 @@
       "package": "/home/gabo/.config/opencode/plugins/loop",
       "options": {
         "judge": {
-          "providerID": "local",
-          "id": "bonsai-9b"
+          "providerID": "strata",
+          "id": "qwen4-35b-a3b-custom-qwen4-unc"
         },
         "maxTurns": 500,
         "stallTurns": 8,
