@@ -1,1 +1,1 @@
-{"pid": 1986, "kind": "hermes-gateway", "argv": ["/home/gabo/.hermes/hermes-agent/hermes_cli/main.py", "gateway", "run"], "start_time": 1074, "hermes_home": "/home/gabo/.hermes/profiles/codigo", "pidns": "4026531836"}
+{"pid": 943, "kind": "hermes-gateway", "argv": ["/home/gabo/.hermes/hermes-agent/hermes_cli/main.py", "gateway", "run"], "start_time": 800, "hermes_home": "/home/gabo/.hermes/profiles/codigo", "pidns": "4026531836"}
