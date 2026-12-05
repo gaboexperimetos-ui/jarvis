@@ -87,7 +87,7 @@ plugins:
 model:
   # MAESTRO = Qwen4-35B-A3B uncensored (Strata :8083, 128K). Local y sin censura.
   # Fallbacks: free-router :3010, OpenRouter free y Bonsai :8004 (al final).
-  default: "qwen4-35b-a3b-custom-qwen4-unc"
+  default: "bonsai-9b"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
