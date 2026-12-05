@@ -447,7 +447,7 @@ def _ask(text: str) -> str:
             {"role": "system", "content": system},
             {"role": "user", "content": text},
         ],
-        "max_tokens": 80,
+        "max_tokens": 300,
         "temperature": 0.4,
     }
     req = urllib.request.Request(
@@ -458,7 +458,10 @@ def _ask(text: str) -> str:
     )
     with urllib.request.urlopen(req, timeout=180) as resp:
         data = json.loads(resp.read().decode("utf-8"))
-    return str(data["choices"][0]["message"]["content"]).strip()
+    content = (data["choices"][0]["message"] or {}).get("content")
+    if not content:
+        raise RuntimeError("respuesta vacía del modelo")
+    return str(content).strip()
 
 
 def _clean_for_speech(text: str) -> str:
@@ -579,7 +582,7 @@ def _ask_stream(text: str):
             {"role": "system", "content": system},
             {"role": "user", "content": text},
         ],
-        "max_tokens": 80,
+        "max_tokens": 300,
         "temperature": 0.4,
         "stream": True,
     }
