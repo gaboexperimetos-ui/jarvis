@@ -121,7 +121,7 @@ model:
   # Can also be overridden for a single invocation with the --provider flag.
   # Proveedor primario: OpenRouter (resuelve base_url y la clave OPENROUTER_API_KEY).
   provider: "custom"
-  base_url: "http://127.0.0.1:8083/v1"
+  base_url: "http://127.0.0.1:8004/v1"
   api_key: "sk-local"
 
   # OpenRouter resuelve credenciales y contexto solo. No fijar context_length:

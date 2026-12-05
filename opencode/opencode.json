@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "strata/qwen4-35b-a3b-custom-qwen4-unc",
+  "model": "local/bonsai-9b",
   "permissions": [
     {
       "action": "*",
@@ -186,6 +186,26 @@
           },
           "limit": {
             "context": 262144,
+            "output": 16384
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "deepseek-v4pro-4b": {
+          "name": "deepseek-v4pro-4b (4B uncensored, 64K)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 65536,
             "output": 16384
           },
           "cost": {
