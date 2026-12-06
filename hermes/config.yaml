@@ -2617,7 +2617,7 @@ auxiliary:
     timeout: 60
   goal_judge:
     provider: "custom:local"
-    model: deepseek4b
+    model: bonsai
     base_url: "http://127.0.0.1:8098/v1"
     api_key: sk-local
     timeout: 60
