@@ -93,6 +93,7 @@ providers:
     models:
       - bonsai
       - deepseek4b
+      - qwen4
   router:
     name: "Free Router"
     base_url: "http://127.0.0.1:3010/v1"
