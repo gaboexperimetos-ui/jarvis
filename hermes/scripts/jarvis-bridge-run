@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
+
+PY=""
+for cand in "$HERMES_HOME"/installs/*/environments/*/venv/bin/python; do
+    [ -x "$cand" ] || continue
+    if "$cand" -c 'import fastapi, uvicorn, faster_whisper, sherpa_onnx, vosk, av, numpy' >/dev/null 2>&1; then
+        PY="$cand"
+        break
+    fi
+done
+
+if [ -z "$PY" ]; then
+    echo "jarvis-bridge: no encuentro un Python con fastapi, voz y vosk" >&2
+    exit 1
+fi
+
+exec "$PY" "$HERMES_HOME/scripts/jarvis-bridge.py" "$@"
