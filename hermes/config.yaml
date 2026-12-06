@@ -94,16 +94,28 @@ providers:
       - bonsai
       - deepseek4b
       - qwen4
+  router:
+    name: "Free Router"
+    base_url: "http://127.0.0.1:3010/v1"
+    api_key: "${FREE_ROUTER_KEY}"
+    model: "free-auto"
+    models:
+      - free-auto
+      - baidu/ernie-5.5-flash-preview:free
+      - nvidia/nemotron-3-ultra-550b-a55b:free
+      - nvidia/nemotron-3.5-super-vl:free
+      - nvidia/nemotron-3.5-lightning:free
+      - particle-ai/particle-1:free
+      - google/gemma-4-31b-it:free
 
 model_catalog:
-  # Deja el selector con UN solo proveedor: Local (:8098) y sus 3 modelos.
-  # Quita "openrouter" de esta lista si quieres volver a ver la nube en el picker.
+  # El picker muestra el router free-auto (:3010, incluye Ernie) y Local (:8098).
+  # "openrouter" sigue excluido; quitalo si quieres ver tambien la nube directa.
   excluded_providers: [openrouter]
 
 model:
-  # Un solo proveedor local "Local" (:8098) con los 3 modelos: bonsai, deepseek4b, qwen4.
-  # El gateway llm-router-all decide el motor (llama.cpp o Strata) y carga/descarga solo.
-  default: "bonsai"
+  # Primario: router free-auto (:3010) -> Ernie 5.5 / Nemotron. Local (:8098) queda de respaldo.
+  default: "free-auto"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
@@ -135,10 +147,10 @@ model:
   #   It works with both no-auth and auth-enabled server modes.
   #
   # Can also be overridden for a single invocation with the --provider flag.
-  # Un solo proveedor local "Local" -> gateway unificado :8098.
-  provider: "custom:local"
-  base_url: "http://127.0.0.1:8098/v1"
-  api_key: "sk-local"
+  # Primario: router free-auto (:3010). Local (:8098) disponible en el picker.
+  provider: "custom:router"
+  base_url: "http://127.0.0.1:3010/v1"
+  api_key: "${FREE_ROUTER_KEY}"
 
   # OpenRouter resuelve credenciales y contexto solo. No fijar context_length:
   # el modelo tiene 1M y Hermes lo autodetecta.
@@ -2561,8 +2573,8 @@ updates:
 #   # that expires mid-session. For a single provider whose token needs
 #   # re-minting during a session, use `providers.<name>.key_cmd` instead.
 
-# --- Un solo proveedor local "Local" (:8098) con los 3 modelos ---
-# Fallbacks dentro del mismo gateway: primero deepseek4b, luego qwen4.
+# --- Fallbacks locales (ultimo recurso) en :8098 ---
+# El router free-auto ya falla entre modelos cloud; esto es el respaldo local.
 fallback_providers:
   - provider: "custom:local"
     model: "deepseek4b"
