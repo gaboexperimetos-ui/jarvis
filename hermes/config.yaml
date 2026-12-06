@@ -93,7 +93,6 @@ providers:
     models:
       - bonsai
       - deepseek4b
-      - qwen4
   router:
     name: "Free Router"
     base_url: "http://127.0.0.1:3010/v1"
@@ -2580,15 +2579,11 @@ fallback_providers:
     model: "deepseek4b"
     base_url: "http://127.0.0.1:8098/v1"
     api_key: "sk-local"
-  - provider: "custom:local"
-    model: "qwen4"
-    base_url: "http://127.0.0.1:8098/v1"
-    api_key: "sk-local"
 
 # Servidor llama.cpp externo ya en marcha (router.ini) en :8004.
 # Permite que el cerebro local se detecte como "encendido" sin que Hermes lo gestione.
 local_runtime:
-  detect_ports: [8083, 8004]
+  detect_ports: [8004]
 approvals:
   mode: smart
   timeout: 300
@@ -2622,7 +2617,7 @@ auxiliary:
     timeout: 60
   goal_judge:
     provider: "custom:local"
-    model: qwen4
+    model: deepseek4b
     base_url: "http://127.0.0.1:8098/v1"
     api_key: sk-local
     timeout: 60
