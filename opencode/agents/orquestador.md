@@ -61,7 +61,7 @@ Elige el motor mas barato que resuelva el trabajo:
 |---|---|---|
 | Cambio pequeno/mediano, contexto ya cargado | herramientas en sesion (edit/write) | gratis |
 | Refactor amplio o tareas independientes | `kilo run --auto` | gratis (`kilo-auto/free`) |
-| Segunda pasada con otro modelo free | `opencode run -m freellmapi/auto` | gratis |
+| Segunda pasada con otro modelo free | `opencode run -m openrouter/free` | gratis |
 | Agente de terminal con su propia TUI | `freebuff` (driver por PTY) | gratis, experimental |
 | Usar tu modelo local (llama.cpp) | `cline -P llamacpp` | gratis si el router carga |
 | Otro agente sobre tu modelo local | `zcode -p --mode ...` | gratis via router 8004 |

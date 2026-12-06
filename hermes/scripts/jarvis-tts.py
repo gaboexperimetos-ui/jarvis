@@ -12,9 +12,12 @@ CLI:
     jarvis-tts.py --text "Hola" --out /tmp/opencode/jarvis.ogg --format ogg
     jarvis-tts.py --list
 
-Uso como librería:
-    from jarvis_tts import synthesize
-    wav_path = synthesize("Hola, soy JARVIS", "/tmp/opencode/jarvis.wav")
+Uso como librería (el nombre lleva guion, así que se carga por ruta):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "jarvis_tts", "/home/gabo/.hermes/scripts/jarvis-tts.py")
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    wav_path = m.synthesize("Hola, soy JARVIS", "/tmp/opencode/jarvis.wav")
 
 Montarlo detrás del puente (sin tocar jarvis-bridge.py):
     El puente ya expone HTTP en 127.0.0.1:3020. Este script es un ejecutable
@@ -210,8 +213,8 @@ if __name__ == "__main__":
 #                        "--text", texto, "--out", ruta_wav], check=True)
 #    El propio script re-ejecuta con el venv de Piper si hace falta.
 #
-# 2) Endpoint propio (FastAPI/HTTP) en otro puerto que envuelva synthesize():
-#        from jarvis_tts import synthesize
+# 2) Endpoint propio (FastAPI/HTTP) en otro puerto que envuelva synthesize()
+#        (carga m.synthesize por importlib, ver cabecera)
 #        @app.post("/tts")
 #        def tts(t: TTSRequest):
 #            p = synthesize(t.text, t.out, fmt=t.fmt)
@@ -219,7 +222,7 @@ if __name__ == "__main__":
 #    Luego el cliente llama a http://127.0.0.1:<puerto>/tts en vez de al puente.
 #
 # 3) Import directo en un proceso que ya tenga `piper` (el venv tts):
-#        from jarvis_tts import synthesize; synthesize("hola", "voz.wav")
+#        (m por importlib) m.synthesize("hola", "voz.wav")
 #
 # Limitaciones: CPU (sin GPU), ~1 s de carga del modelo la primera vez; OGG
 # depende de ffmpeg; el puente no se modifica, así que no hay integración

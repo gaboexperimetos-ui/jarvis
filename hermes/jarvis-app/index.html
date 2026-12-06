@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JARVIS PTT</title>
+<style>
+  html,body{height:100%;margin:0;background:#0b0f14;color:#e6edf3;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box}
+  h1{font-size:1.1rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#8b949e;margin:0}
+  #status{font-size:.9rem;color:#8b949e;min-height:1.2em;text-align:center}
+  #ptt{width:min(78vw,320px);height:min(78vw,320px);border-radius:50%;border:2px solid #30363d;background:#161b22;color:#e6edf3;font-size:1.05rem;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none}
+  #ptt.active{background:#1f6feb;border-color:#388bfd;transform:scale(.97)}
+  #log{width:min(92vw,520px);font-size:.78rem;color:#6e7681;word-break:break-word;max-height:22vh;overflow:auto}
+</style>
+</head>
+<body>
+<h1>JARVIS</h1>
+<div id="status">Listo</div>
+<button id="ptt">Mantén para hablar</button>
+<div id="log"></div>
+<script>
+const qs = new URLSearchParams(location.search);
+const K = qs.get('k') || '';
+const BASE = location.origin;
+const logEl = document.getElementById('log');
+const statusEl = document.getElementById('status');
+const btn = document.getElementById('ptt');
+function log(m){ logEl.textContent = (new Date().toLocaleTimeString()+' '+m); }
+async function send(blob){
+  const fd = new FormData(); fd.append('k', K); fd.append('audio', blob, 'a.webm');
+  const r = await fetch(BASE + '/ask', {method:'POST', body: fd});
+  const j = await r.json().catch(()=>({}));
+  if (j.text) { statusEl.textContent = j.text; log('respuesta: '+j.text); }
+  else log('sin texto (HTTP '+r.status+')');
+}
+let rec=null, chunks=[], recording=false;
+function start(){
+  if(recording) return; recording=true; btn.classList.add('active'); statusEl.textContent='Escuchando…';
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    rec = new MediaRecorder(stream, {mimeType:'audio/webm'});
+    chunks=[]; rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+    rec.onstop=async()=>{ const blob=new Blob(chunks,{type:'audio/webm'}); stream.getTracks().forEach(t=>t.stop()); await send(blob); recording=false; btn.classList.remove('active'); };
+    rec.start();
+  }).catch(e=>{ log('mic error: '+e.message); recording=false; btn.classList.remove('active'); });
+}
+function stop(){ if(recording && rec && rec.state!=='inactive'){ rec.stop(); } }
+btn.addEventListener('pointerdown', e=>{ e.preventDefault(); start(); });
+btn.addEventListener('pointerup', e=>{ e.preventDefault(); stop(); });
+btn.addEventListener('pointercancel', stop);
+btn.addEventListener('pointerleave', stop);
+if(!K) log('Falta ?k=TOKEN en la URL');
+</script>
+</body>
+</html>

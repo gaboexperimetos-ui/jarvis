@@ -268,9 +268,10 @@ def main() -> int:
     vencidas = [r for r in pendientes if r["local"] and r["local"] < now]
     proximas = [r for r in pendientes if not (r["local"] and r["local"] < now)]
 
-    # (a)+(c) dedup: ledger local + slugs de NOVA
-    ledger = load_ledger()
-    ya = nova_pending_slugs()
+    # (a)+(c) dedup: ledger local + slugs de NOVA.
+    # En dry-run NO se escribe NOVA ni el ledger: solo se calcula que pasaria.
+    ledger = {} if dry else load_ledger()
+    ya = set() if dry else nova_pending_slugs()
     nuevos = 0
     for r in pendientes:
         tid = task_id(r)
@@ -281,9 +282,14 @@ def main() -> int:
             continue
         # ya existe en NOVA -> marcar y no duplicar
         if slug in ya:
-            ent.update({"slug": slug, "curso": r["curso"], "titulo": r["titulo"],
-                        "nova_added": True, "estado": r["estado"]})
-            ledger[tid] = ent
+            if not dry:
+                ent.update({"slug": slug, "curso": r["curso"], "titulo": r["titulo"],
+                            "nova_added": True, "estado": r["estado"]})
+                ledger[tid] = ent
+            continue
+        if dry:
+            log.info("dry: crearía nota NOVA '%s'", r["titulo"])
+            nuevos += 1
             continue
         # intentar crear la nota una sola vez; solo marcar en exito
         if nova_add(f"{r['curso']}: {r['titulo']}",
@@ -302,7 +308,8 @@ def main() -> int:
             ledger[tid] = ent
             log.warning("NOVA no confirmada para '%s'; se reintentará.", r["titulo"])
 
-    save_ledger(ledger)
+    if not dry:
+        save_ledger(ledger)
 
     parts = [f"Buen día, señor. {DIAS[now.weekday()]} {now.day} {MESES[now.month-1]}."]
     if vencidas:

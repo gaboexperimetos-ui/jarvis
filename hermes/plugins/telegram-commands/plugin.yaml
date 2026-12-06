@@ -1,0 +1,9 @@
+name: telegram-commands
+version: 1.0.0
+description: "Comandos de diagnostico para Telegram: /status (servicios systemd + modelo), /modelo (modelo activo y modelo vivo del router local), /telefono (estado ADB). Solo lectura, sin dependencias nuevas."
+author: "gabo"
+provides_hooks: []
+provides_commands:
+  - status
+  - modelo
+  - telefono
