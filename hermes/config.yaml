@@ -151,6 +151,7 @@ model:
   provider: "custom:router"
   base_url: "http://127.0.0.1:3010/v1"
   api_key: "${FREE_ROUTER_KEY}"
+  context_length: 256000
 
   # OpenRouter resuelve credenciales y contexto solo. No fijar context_length:
   # el modelo tiene 1M y Hermes lo autodetecta.

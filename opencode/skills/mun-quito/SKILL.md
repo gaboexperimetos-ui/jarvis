@@ -1,6 +1,6 @@
 ---
 name: mun-quito
-description: Base de conocimiento MUN Quito (conferencias, comités, temas, Escuela Álamos y 54 fuentes ONU/Ecuador/guías/prensa) con recuperación BM25. Úsala cuando el usuario pida preparar un position paper, investigar un comité o tema de MUN, saber a qué conferencias de Quito ir, o citar fuentes oficiales para un modelo de Naciones Unidas.
+description: Base de conocimiento MUN Quito (conferencias, comités, temas, agendas de CAMINU XXIX/XXXI, Escuela Álamos y 54 fuentes ONU/Ecuador/guías/prensa) con recuperación BM25. Úsala cuando el usuario pida preparar un position paper, investigar un comité o tema de MUN, saber a qué conferencias de Quito ir, o citar fuentes oficiales para un modelo de Naciones Unidas.
 user-invocable: true
 metadata:
   version: "1"
@@ -20,12 +20,13 @@ Corpus curado y recuperador BM25 del proyecto `position-paper-web`. Sirve para p
 - Informe de investigación: `/home/gabo/proyectos/position-paper-web/docs/investigacion-mun-quito.md`
 - App web (servicio `position-paper-web`): `http://127.0.0.1:3120`
 
-## Contenido del corpus (94 entradas)
+## Contenido del corpus (120 entradas)
 
-- **4 escuela**: Unidad Educativa Álamos (Corporación Arrayanes Álamos), Club de Diplomacia Arrayalamos, modelo propio CAA MNU, participación confirmada en CAMINU XXV.
+- **4 escuela**: Unidad Educativa Álamos (Corporación Arrayanes Álamos), Club de Diplomacia Arrayalamos, modelo propio CAA MNU y participaciones documentadas en CAMINU XXV–XXIX, TOMONU XXI y AIMUN 2023.
 - **10 conferencias**: CAMINU (Colegio Americano, THIMUN, desde 1994), SPELLMUN, La Dolorosa, JEZREEL, IMUN Ecuador, AIMUN, NEWTONU, HACIA (Harvard), NMUN Latin America, CAA MNU.
 - **15 comités**: Consejo de Seguridad, AG (DISEC, ECOFIN, SOCHUM, SPECPOL), ECOSOC, ONU Mujeres, ACNUR, UNICEF, UNESCO, PNUMA, OMS, OEA, HRC, CIJ, CESCR, OIT, Consejo de Europa.
 - **11 temas**: seguridad/desarme, financiamiento climático, género y STEM, migración, salud mental, ciberseguridad, desinformación, ODS, patrimonio/IA, gobernanza de la IA, terrorismo.
+- **26 fichas de edición**: los 12 comités de CAMINU XXIX (2023) y los 12 de CAMINU XXXI (2025) con sus temas, presidencias y contacto; más TOMONU XXI (2018) y AIMUN Ibarra 2023.
 - **54 fuentes** con URL: sistema ONU, gobierno de Ecuador, guías/conferencias MUN, datos (CIA, Banco Mundial, FMI, SIPRI, IPCC, IDH) y prensa (El Universo, El Comercio, Primicias, BBC, DW, France 24).
 
 ## Cómo consultar
@@ -58,7 +59,8 @@ print(mun_kb.context("comités de CAMINU y temas de género", limit=8))
 ## Reglas
 
 - **Cita siempre la URL** de la fuente al dar datos verificables.
-- **No inventes** comités ni temas por edición de la Escuela Álamos: lo único confirmado públicamente es CAMINU XXV. Para el resto, pide los programas/guías o usa el repertorio habitual marcándolo como tal.
+- **No inventes** la asignación de comité/país/tema de cada delegado de Álamos: lo confirmado son las ediciones a las que asistió y, en TOMONU XXI, los nombres y menciones. Para el resto, pide los programas/guías o registros internos del club.
+- Las agendas de CAMINU XXIX y XXXI sí están publicadas y verificadas; úsalas como tales, sin extrapolarlas a otras ediciones.
 - Las fechas de conferencias cambian cada año: verifica antes de afirmar.
 - Algunas fuentes devuelven 403 a clientes automáticos pero abren normal en navegador; no las descartes por eso.
 - El historial de la escuela no está completo en fuentes públicas; dilo con honestidad.

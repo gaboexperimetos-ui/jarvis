@@ -235,30 +235,6 @@
         }
       }
     },
-    "freellmapi": {
-      "name": "FreeLLMAPI",
-      "package": "@opencode/ai/providers/openai-compatible",
-      "settings": {
-        "baseURL": "http://localhost:3001/v1",
-        "apiKey": "{file:/home/gabo/.freellmapi-key}"
-      },
-      "models": {
-        "auto": {
-          "name": "Auto (router picks the best available model)",
-          "limit": {
-            "context": 128000,
-            "output": 8192
-          }
-        },
-        "fusion": {
-          "name": "Fusion (panel of models answer in parallel, a judge synthesizes one answer)",
-          "limit": {
-            "context": 128000,
-            "output": 8192
-          }
-        }
-      }
-    },
     "kiosapi": {
       "name": "KiosAPI",
       "package": "@opencode/ai/providers/openai-compatible",
@@ -2245,22 +2221,6 @@
         },
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": {
           "name": "Nemotron 3 Nano Omni (free)"
-        }
-      }
-    },
-    "freellmapi": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "FreeLLMAPI (auto-router gratis)",
-      "options": {
-        "baseURL": "http://127.0.0.1:3001/v1",
-        "apiKey": "{file:/home/gabo/.freellmapi-key}"
-      },
-      "models": {
-        "auto": {
-          "name": "FreeLLMAPI Auto (router gratis)"
-        },
-        "fusion": {
-          "name": "FreeLLMAPI Fusion (panel+juicio)"
         }
       }
     }

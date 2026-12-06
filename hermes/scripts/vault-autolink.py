@@ -17,15 +17,18 @@ Uso:
 
 from __future__ import annotations
 
+import hashlib
 import re
 import shutil
 import sys
 import unicodedata
+from datetime import datetime
 from pathlib import Path
 
 HOME = Path.home()
 VAULT = HOME / "SegundoCerebro"
 MIRROR = HOME / "proyectos" / "styp" / "notes"
+LOG = HOME / ".hermes" / "logs" / "vault-autolink.log"
 
 MARK_START = "<!-- autolink:inicio -->"
 MARK_END = "<!-- autolink:fin -->"
@@ -176,19 +179,77 @@ def manual_inbound(notes: dict[str, dict]) -> set[str]:
     return inbound
 
 
+def log(msg: str) -> None:
+    """Añade una línea con marca de tiempo al log; nunca rompe la ejecución."""
+    try:
+        LOG.parent.mkdir(parents=True, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        with LOG.open("a", encoding="utf-8") as fh:
+            fh.write(f"{ts} {msg}\n")
+    except OSError:
+        pass
+
+
+def file_hash(path: Path) -> str:
+    """SHA-256 del contenido en bytes de un archivo."""
+    h = hashlib.sha256()
+    h.update(path.read_bytes())
+    return h.hexdigest()
+
+
+def vault_content_hashes() -> dict[str, str]:
+    """Mapa hash -> nombre de nota ya presente en el vault (para deduplicar)."""
+    hashes: dict[str, str] = {}
+    for path in VAULT.glob("*.md"):
+        if path.name.startswith("."):
+            continue
+        try:
+            hashes[file_hash(path)] = path.name
+        except OSError:
+            continue
+    return hashes
+
+
 def sync_mirror(dry: bool) -> list[str]:
+    """Copia al vault las notas nuevas del espejo.
+
+    Garantías:
+      (a) nunca sobrescribe una nota existente (mismo nombre -> se salta);
+      (b) deduplica por contenido: si el mismo contenido ya vive en el vault
+          bajo otro nombre, no copia;
+      (c) escritura atómica (tmp + rename) para no dejar notas a medias.
+    """
     copied: list[str] = []
     if not MIRROR.is_dir():
         return copied
+    existing = vault_content_hashes()
     for src in sorted(MIRROR.glob("*.md")):
         if src.name.startswith(".") or src.stem in JUNK:
             continue
         dst = VAULT / src.name
+        # (a) no pisar nunca una nota que ya exista por nombre.
         if dst.exists():
+            log(f"skip (existe por nombre): {src.name}")
+            continue
+        try:
+            digest = file_hash(src)
+        except OSError as exc:
+            log(f"skip (no se pudo leer {src.name}): {exc}")
+            continue
+        # (b) deduplicar por contenido aunque el nombre sea distinto.
+        if digest in existing:
+            log(f"skip (duplicado de '{existing[digest]}'): {src.name}")
             continue
         copied.append(src.name)
         if not dry:
-            shutil.copy2(src, dst)
+            # (c) copia atómica: escribir a tmp y renombrar, sin truncar dst.
+            tmp = dst.with_name(dst.name + ".autolink-tmp")
+            shutil.copy2(src, tmp)
+            tmp.replace(dst)
+            existing[digest] = src.name
+            log(f"copiada: {src.name}")
+        else:
+            log(f"dry-run: copiaría {src.name}")
     return copied
 
 
@@ -303,6 +364,10 @@ def main() -> int:
         print(f"  ~ {name}")
     if dry:
         print("(dry-run: no se escribió nada)")
+    log(
+        f"{'DRY-RUN' if dry else 'RUN'} "
+        f"copiadas={len(copied)} enlazadas={len(linked)} actualizadas={len(changed)}"
+    )
     return 0
 
 
