@@ -14,11 +14,13 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hmac
 import importlib.util
 import io
 import json
 import logging
 import os
+import secrets
 import subprocess
 import sys
 import tempfile
@@ -31,7 +33,7 @@ from pathlib import Path
 
 import av
 import numpy as np
-from fastapi import FastAPI, File, UploadFile, WebSocket
+from fastapi import FastAPI, File, Request, UploadFile, WebSocket
 from fastapi.responses import HTMLResponse, JSONResponse
 
 HERMES_HOME = Path(os.environ.get("HERMES_HOME", Path.home() / ".hermes"))
@@ -75,6 +77,38 @@ def _load_voice():
 
 _setup_logging()
 jv = _load_voice()
+
+TOKEN_FILE = HERMES_HOME / "jarvis-bridge.token"
+
+
+def _load_token() -> str:
+    try:
+        tok = TOKEN_FILE.read_text(encoding="utf-8").strip()
+        if tok:
+            return tok
+    except OSError:
+        pass
+    tok = secrets.token_urlsafe(24)
+    TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
+    TOKEN_FILE.write_text(tok + "\n", encoding="utf-8")
+    try:
+        TOKEN_FILE.chmod(0o600)
+    except OSError:
+        pass
+    return tok
+
+
+_TOKEN = _load_token()
+
+
+def _token_ok(value: str | None) -> bool:
+    return bool(value) and hmac.compare_digest(value, _TOKEN)
+
+
+def _request_ok(request: Request) -> bool:
+    return _token_ok(request.query_params.get("k")) or _token_ok(
+        request.cookies.get("jarvis_token")
+    )
 
 _whisper = None
 _whisper_lock = threading.Lock()
@@ -251,7 +285,9 @@ app = FastAPI(title="JARVIS Bridge", lifespan=lifespan)
 
 
 @app.get("/health")
-def health():
+def health(request: Request):
+    if not _request_ok(request):
+        return JSONResponse({"error": "no autorizado"}, status_code=403)
     return {
         "ok": True,
         "model": jv.MODEL,
@@ -262,12 +298,28 @@ def health():
 
 
 @app.get("/", response_class=HTMLResponse)
-def index():
-    return HTMLResponse(HTML_FILE.read_text(encoding="utf-8"))
+def index(request: Request):
+    key = request.query_params.get("k")
+    cookie = request.cookies.get("jarvis_token")
+    if not (_token_ok(key) or _token_ok(cookie)):
+        return HTMLResponse(
+            "<h1>403</h1><p>Falta la clave. Abra el enlace que imprime "
+            "<code>phone bridge</code>.</p>",
+            status_code=403,
+        )
+    resp = HTMLResponse(HTML_FILE.read_text(encoding="utf-8"))
+    if _token_ok(key):
+        resp.set_cookie(
+            "jarvis_token", _TOKEN, max_age=31536000, httponly=True,
+            secure=True, samesite="lax",
+        )
+    return resp
 
 
 @app.post("/ask")
-async def ask(audio: UploadFile = File(...)):
+async def ask(request: Request, audio: UploadFile = File(...)):
+    if not _request_ok(request):
+        return JSONResponse({"error": "no autorizado"}, status_code=403)
     data = await audio.read()
     if not data:
         return JSONResponse({"error": "No llegó audio."}, status_code=400)
@@ -292,7 +344,9 @@ async def ask(audio: UploadFile = File(...)):
 
 
 @app.post("/ask-text")
-async def ask_text(payload: dict):
+async def ask_text(request: Request, payload: dict):
+    if not _request_ok(request):
+        return JSONResponse({"error": "no autorizado"}, status_code=403)
     text = str((payload or {}).get("text", "")).strip()
     if not text:
         return JSONResponse({"error": "Escriba una pregunta."}, status_code=400)
@@ -471,6 +525,12 @@ class WakeSession:
 
 @app.websocket("/ws")
 async def ws_endpoint(websocket: WebSocket, rate: int = SAMPLE_RATE):
+    if not (
+        _token_ok(websocket.query_params.get("k"))
+        or _token_ok(websocket.cookies.get("jarvis_token"))
+    ):
+        await websocket.close(code=1008)
+        return
     await websocket.accept()
     session = WakeSession(websocket, rate)
     try:
@@ -484,4 +544,11 @@ async def ws_endpoint(websocket: WebSocket, rate: int = SAMPLE_RATE):
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host=HOST, port=PORT, log_level="info")
+    ssl_cert = os.environ.get("JARVIS_TLS_CERT", "")
+    ssl_key = os.environ.get("JARVIS_TLS_KEY", "")
+    kwargs = {}
+    if ssl_cert and ssl_key:
+        kwargs["ssl_certfile"] = ssl_cert
+        kwargs["ssl_keyfile"] = ssl_key
+    log.info("JARVIS bridge en %s:%s%s", HOST, PORT, " (TLS)" if kwargs else "")
+    uvicorn.run(app, host=HOST, port=PORT, log_level="info", **kwargs)

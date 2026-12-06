@@ -22,7 +22,7 @@
 - STT audio: Groq `whisper-large-v3-turbo` (0 €). TTS: `es-EC-LuisNeural`.
 
 ## Cerebro y automatización (2026-11-23)
-- Cerebro: local `bonsai-9b` (:8004, sin censura, privado). Papel: preguntas sensibles y código ligero; NO tareas pesadas ni cadenas largas de tools. Cloud solo de respaldo si el local falla, nunca para datos sensibles.
+- Cerebro por defecto: `free-auto` (:3010), cadena cloud gratuita con Ernie 5.5 primero. Para lo sensible/sin censura o si la nube falla: `bonsai-9b` local (:8004). El local es último recurso, no el primario.
 - Automatización: scripts deterministas + timers systemd. `wa-10mo-hourly.timer` resume chats de 10mo cada hora; el plugin `whatsapp-triage` manda lo importante a NOVA (:3100) y a Telegram (DM 8684041897).
 - Arreglos: `mcp-google-slides` con `DOTENV_CONFIG_QUIET=true` (su banner rompía el JSON-RPC); plugin triage corregido (URL 3917→3100, tags como array, clave `STUDY_PLATFORM_MCP_KEY`).
 

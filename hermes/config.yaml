@@ -85,9 +85,9 @@ plugins:
 # =============================================================================
   disabled: []
 model:
-  # MAESTRO = Qwen4-35B-A3B uncensored (Strata :8083, 128K). Local y sin censura.
-  # Fallbacks: free-router :3010, OpenRouter free y Bonsai :8004 (al final).
-  default: "bonsai-9b"
+  # MAESTRO = router free-auto (:3010): Ernie 5.5 primero y cadena cloud gratis.
+  # Bonsai-9b local (:8004) queda como ULTIMO recurso y para lo sensible/sin censura.
+  default: "free-auto"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
@@ -119,10 +119,10 @@ model:
   #   It works with both no-auth and auth-enabled server modes.
   #
   # Can also be overridden for a single invocation with the --provider flag.
-  # Proveedor primario: OpenRouter (resuelve base_url y la clave OPENROUTER_API_KEY).
+  # Primario: router local free-auto (:3010), que elige Ernie 5.5 y su cadena.
   provider: "custom"
-  base_url: "http://127.0.0.1:8098/v1"
-  api_key: "sk-local"
+  base_url: "http://127.0.0.1:3010/v1"
+  api_key: "${FREE_ROUTER_KEY}"
 
   # OpenRouter resuelve credenciales y contexto solo. No fijar context_length:
   # el modelo tiene 1M y Hermes lo autodetecta.
