@@ -84,10 +84,26 @@ plugins:
 # Model Configuration
 # =============================================================================
   disabled: []
+providers:
+  local:
+    name: "Local"
+    base_url: "http://127.0.0.1:8098/v1"
+    api_key: "sk-local"
+    model: "bonsai"
+    models:
+      - bonsai
+      - deepseek4b
+      - qwen4
+
+model_catalog:
+  # Deja el selector con UN solo proveedor: Local (:8098) y sus 3 modelos.
+  # Quita "openrouter" de esta lista si quieres volver a ver la nube en el picker.
+  excluded_providers: [openrouter]
+
 model:
-  # MAESTRO = router free-auto (:3010): Ernie 5.5 primero y cadena cloud gratis.
-  # Bonsai-9b local (:8004) queda como ULTIMO recurso y para lo sensible/sin censura.
-  default: "free-auto"
+  # Un solo proveedor local "Local" (:8098) con los 3 modelos: bonsai, deepseek4b, qwen4.
+  # El gateway llm-router-all decide el motor (llama.cpp o Strata) y carga/descarga solo.
+  default: "bonsai"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
@@ -119,10 +135,10 @@ model:
   #   It works with both no-auth and auth-enabled server modes.
   #
   # Can also be overridden for a single invocation with the --provider flag.
-  # Primario: router local free-auto (:3010), que elige Ernie 5.5 y su cadena.
-  provider: "custom"
-  base_url: "http://127.0.0.1:3010/v1"
-  api_key: "${FREE_ROUTER_KEY}"
+  # Un solo proveedor local "Local" -> gateway unificado :8098.
+  provider: "custom:local"
+  base_url: "http://127.0.0.1:8098/v1"
+  api_key: "sk-local"
 
   # OpenRouter resuelve credenciales y contexto solo. No fijar context_length:
   # el modelo tiene 1M y Hermes lo autodetecta.
@@ -2545,21 +2561,16 @@ updates:
 #   # that expires mid-session. For a single provider whose token needs
 #   # re-minting during a session, use `providers.<name>.key_cmd` instead.
 
-# --- Cadena de fallback multi-API (actualizada 2026-12-04) ---
-# 1) OpenRouter: segundo free de 1M (misma API, por si el primario falla).
-# 2) FreeLLMAPI local (:3001) con el modelo "fusion" (API distinta; verificado).
-# 3) Bonsai-9b local en :8004 (ULTIMO recurso; sin censura; siempre disponible).
+# --- Un solo proveedor local "Local" (:8098) con los 3 modelos ---
+# Fallbacks dentro del mismo gateway: primero deepseek4b, luego qwen4.
 fallback_providers:
-  - provider: "openrouter"
-    model: "nvidia/nemotron-3.5-super-vl:free"
-    base_url: "https://openrouter.ai/api/v1"
-  - provider: "custom"
-    model: "free-auto"
-    base_url: "http://127.0.0.1:3010/v1"
-    api_key: "${FREE_ROUTER_KEY}"
-  - provider: "custom"
-    model: "bonsai-9b"
-    base_url: "http://127.0.0.1:8004/v1"
+  - provider: "custom:local"
+    model: "deepseek4b"
+    base_url: "http://127.0.0.1:8098/v1"
+    api_key: "sk-local"
+  - provider: "custom:local"
+    model: "qwen4"
+    base_url: "http://127.0.0.1:8098/v1"
     api_key: "sk-local"
 
 # Servidor llama.cpp externo ya en marcha (router.ini) en :8004.
@@ -2598,9 +2609,9 @@ auxiliary:
     model: nvidia/nemotron-3.5-super-vl:free
     timeout: 60
   goal_judge:
-    provider: custom
-    model: qwen4-35b-a3b-custom-qwen4-unc
-    base_url: "http://127.0.0.1:8083/v1"
+    provider: "custom:local"
+    model: qwen4
+    base_url: "http://127.0.0.1:8098/v1"
     api_key: sk-local
     timeout: 60
 wake_word:
