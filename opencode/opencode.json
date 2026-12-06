@@ -142,7 +142,7 @@
       },
       "models": {
         "qwen4-35b-a3b-custom-qwen4-unc": {
-          "name": "Qwen4-35B-A3B uncensored (IQ3_XXS, 128K)",
+          "name": "Qwen4-35B-A3B (directo 8083, requiere llm-mode qwen4)",
           "capabilities": {
             "tools": true,
             "input": [
@@ -167,7 +167,7 @@
       "name": "Local (router llama.cpp 8004)",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
-        "baseURL": "http://127.0.0.1:8004/v1",
+        "baseURL": "http://127.0.0.1:8098/v1",
         "apiKey": "sk-local",
         "headerTimeout": 300000,
         "chunkTimeout": 600000
@@ -206,6 +206,26 @@
           },
           "limit": {
             "context": 65536,
+            "output": 16384
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "qwen4-35b-a3b-custom-qwen4-unc": {
+          "name": "Qwen4-35B-A3B uncensored (auto, router unificado 8098)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 131072,
             "output": 16384
           },
           "cost": {
