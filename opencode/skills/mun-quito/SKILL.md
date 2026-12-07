@@ -1,6 +1,6 @@
 ---
 name: mun-quito
-description: Base de conocimiento MUN Quito (conferencias, comités, temas, agendas de CAMINU XXIX/XXXI, Escuela Álamos y 54 fuentes ONU/Ecuador/guías/prensa) con recuperación BM25. Úsala cuando el usuario pida preparar un position paper, investigar un comité o tema de MUN, saber a qué conferencias de Quito ir, o citar fuentes oficiales para un modelo de Naciones Unidas.
+description: Base de conocimiento MUN Quito (conferencias, comités, temas, agendas de CAMINU XXV/XXIX/XXXI, Escuela Álamos y 54 fuentes ONU/Ecuador/guías/prensa) con recuperación BM25. Úsala cuando el usuario pida preparar un position paper, investigar un comité o tema de MUN, saber a qué conferencias de Quito ir, o citar fuentes oficiales para un modelo de Naciones Unidas.
 user-invocable: true
 metadata:
   version: "1"
