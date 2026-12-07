@@ -115,7 +115,7 @@ model_catalog:
 
 model:
   # Primario: router free-auto (:3010) -> Ernie 5.5 / Nemotron. Local (:8098) queda de respaldo.
-  default: "free-auto"
+  default: "bonsai-9b"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
@@ -149,7 +149,7 @@ model:
   # Can also be overridden for a single invocation with the --provider flag.
   # Primario: router free-auto (:3010). Local (:8098) disponible en el picker.
   provider: "custom:router"
-  base_url: "http://127.0.0.1:3010/v1"
+  base_url: "http://127.0.0.1:8004/v1"
   api_key: "${FREE_ROUTER_KEY}"
   context_length: 256000
 

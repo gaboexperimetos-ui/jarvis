@@ -30,7 +30,7 @@ const UNLIMITED_FILE = join(CONFIG_DIR, "unlimited.json")
 // ninguna petición lenta congele la cuenta atrás.
 const TICK_MS = 1_000
 const DB_EVERY_MS = 3_000
-const OPENROUTER_EVERY_MS = 5 * 60_000
+const OPENROUTER_EVERY_MS = 30_000
 const OPENROUTER_TIMEOUT_MS = 8_000
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -39,6 +39,8 @@ type OrQuota = {
   limit: number
   used: number
   credits?: number
+  spent?: number
+  keyLimit?: number
   error?: string
 }
 
@@ -222,6 +224,8 @@ async function readOpenRouter(): Promise<OrQuota> {
       limit: Number(free.limit ?? 0),
       used: Number(free.used ?? 0),
       credits: typeof data.limit_remaining === "number" ? data.limit_remaining : undefined,
+      spent: typeof data.usage === "number" ? data.usage : undefined,
+      keyLimit: typeof data.limit === "number" ? data.limit : undefined,
     }
   } catch (error) {
     return { remaining: 0, limit: 0, used: 0, error: String((error as Error)?.message ?? error) }
@@ -318,20 +322,27 @@ export default Plugin.define({
       return `${name} ${bucket.used} hoy`
     }
 
+    function money(value: number): string {
+      if (Math.abs(value) >= 100) return `$${value.toFixed(0)}`
+      return `$${value.toFixed(2)}`
+    }
+
     function openRouterText() {
       const value = quota().openrouter
       if (!value) return "OpenRouter …"
       if (value.error) return `OpenRouter ? (${value.error})`
-      const credits =
-        typeof value.credits === "number" && value.credits < 1
-          ? ` · $${value.credits.toFixed(2)}`
-          : ""
-      return `OpenRouter ${value.remaining}/${value.limit}${credits}`
+      const balance =
+        typeof value.credits === "number" ? `${money(value.credits)} · ` : ""
+      return `OpenRouter ${balance}${value.remaining}/${value.limit}`
     }
 
     function openRouterColor() {
       const value = quota().openrouter
       if (!value || value.error) return muted()
+      if (typeof value.credits === "number") {
+        if (value.credits <= 0) return bad()
+        if (value.credits < 1) return warn()
+      }
       if (value.remaining <= 0) return bad()
       if (value.limit > 0 && value.remaining <= value.limit * 0.15) return warn()
       return ok()
@@ -356,10 +367,14 @@ export default Plugin.define({
       await Promise.all([refreshLocal(), refreshOpenRouter()])
       const value = quota()
       const lines = [
-        `OpenRouter free: ${value.openrouter ? `${value.openrouter.remaining}/${value.openrouter.limit} (${value.openrouter.used} usadas)` : "sin datos"}`,
+        `OpenRouter gratis: ${value.openrouter ? `${value.openrouter.remaining}/${value.openrouter.limit} (${value.openrouter.used} usadas)` : "sin datos"}`,
         value.openrouter?.error ? `  error: ${value.openrouter.error}` : "",
         typeof value.openrouter?.credits === "number"
-          ? `OpenRouter saldo clave: $${value.openrouter.credits.toFixed(4)}`
+          ? `OpenRouter saldo: $${value.openrouter.credits.toFixed(4)}${
+              typeof value.openrouter.spent === "number" && typeof value.openrouter.keyLimit === "number"
+                ? ` (gastado $${value.openrouter.spent.toFixed(4)} de $${value.openrouter.keyLimit.toFixed(2)})`
+                : ""
+            }`
           : "",
         "",
         `OpenCode (Zen) hoy: ${value.zen.used} mensajes${value.zen.resetAt ? ` · límite hasta ${clock(value.zen.resetAt)} (${countdown(value.zen.resetAt)})` : ""}`,
