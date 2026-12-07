@@ -40,7 +40,6 @@ STICKY_SECONDS = float(os.environ.get("FREE_ROUTER_STICKY", "120"))
 
 DEFAULT_MODELS = [
     "particle-ai/particle-1:free",
-    "baidu/ernie-5.5-flash-preview:free",
     "nvidia/nemotron-3-ultra-550b-a55b:free",
     "nvidia/nemotron-3.5-super-vl:free",
     "nvidia/nemotron-3.5-lightning:free",
