@@ -193,26 +193,6 @@
             "output": 0
           }
         },
-        "deepseek-v4pro-4b": {
-          "name": "deepseek-v4pro-4b (4B uncensored, 128K)",
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "limit": {
-            "context": 131072,
-            "output": 16384
-          },
-          "cost": {
-            "input": 0,
-            "output": 0
-          }
-        },
         "qwen4-35b-a3b-custom-qwen4-unc": {
           "name": "Qwen4-35B-A3B uncensored (auto, router unificado 8098)",
           "capabilities": {
@@ -1009,31 +989,6 @@
     },
     "openrouter": {
       "models": {
-        "baidu/ernie-5.5-flash-preview:free": {
-          "name": "Baidu: ERNIE-5.5-Flash-Preview (free)",
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ],
-            "reasoning": {
-              "supported": true,
-              "toggle": true
-            }
-          },
-          "limit": {
-            "context": 1024000,
-            "output": 921600
-          },
-          "cost": {
-            "input": 0,
-            "output": 0
-          },
-          "releaseDate": "2026-11-10"
-        },
         "google/gemma-4-26b-a4b-it:free": {
           "name": "Google: Gemma 4 26B A4B  (free)",
           "capabilities": {
@@ -1112,6 +1067,34 @@
             "output": 0
           },
           "releaseDate": "2026-11-06"
+        },
+        "meta/muse-ember-1.1:free": {
+          "name": "Meta: Muse Ember 1.1 (free)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image",
+              "video",
+              "audio"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 943718
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "releaseDate": "2026-12-08"
         },
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": {
           "name": "NVIDIA: Nemotron 3 Nano Omni (free)",
