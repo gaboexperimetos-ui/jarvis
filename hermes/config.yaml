@@ -74,6 +74,7 @@ plugins:
     - vault-memory
     - whatsapp-triage
     - free-rotator
+    - telegram-commands
   hook_callback_timeout: 200
   # Deadline for each Git clone, fetch or checkout during plugin install. Default: 300
   # seconds. Subdirectory installs download only that folder.
@@ -101,7 +102,6 @@ providers:
     model: "free-auto"
     models:
       - free-auto
-      - baidu/ernie-5.5-flash-preview:free
       - nvidia/nemotron-3-ultra-550b-a55b:free
       - nvidia/nemotron-3.5-super-vl:free
       - nvidia/nemotron-3.5-lightning:free
