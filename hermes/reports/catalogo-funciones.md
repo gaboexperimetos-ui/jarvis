@@ -21,7 +21,9 @@ Estado real verificado el 2026-12-07. `[x]` existe, `[ ]` pendiente.
 - [x] `google.py` (Gmail, Calendar, Tasks, Drive, Docs, Sheets)
 - [x] `classroom-report.py` (cursos, tareas, anuncios)
 - [x] `yt-search.py` (YouTube)
-- [ ] Contacts (People API)
+- [x] `contacts.py` (People API; la cuenta devuelve 0 contactos guardados)
+- [x] `gmail-unread.py` (no leídos)
+- [x] `calendar-today.py` (agenda de hoy/N días)
 - [ ] Slides / Forms (crear y editar)
 - [ ] Enviar correo con adjuntos
 
@@ -40,8 +42,8 @@ Estado real verificado el 2026-12-07. `[x]` existe, `[ ]` pendiente.
 - [x] `vault-memory.py`, `vault-rag.py`
 - [x] `daily-briefing.py` (mikareno + Classroom + Gmail + IA)
 - [x] `tareas-pendientes.py` (dedupe, vencidas/próximas)
+- [x] `vault-weekly.py` (notas modificadas en N días)
 - [ ] Captura rápida de notas al vault
-- [ ] Resumen semanal del vault
 
 ## Sistema / PC / homelab
 - [x] `free-health.py` (proveedores free)
@@ -49,9 +51,15 @@ Estado real verificado el 2026-12-07. `[x]` existe, `[ ]` pendiente.
 - [x] `sys-snapshot.py` (CPU, RAM, disco, temperatura, servicios)
 - [x] `weather.py` (clima de Ibarra, sin clave)
 - [x] `rss-news.py` (titulares RSS, sin dependencias)
+- [x] `net-info.py` (interfaces, IP, gateway, DNS, internet)
+- [x] `disk-report.py` (uso de disco y carpetas pesadas)
 - [ ] Inventario de red / homelab (faltan datos)
 - [ ] Backups automáticos
 - [ ] Monitor de GPU (bloqueado hasta reiniciar: driver desalineado)
+
+## Documentos
+- [x] `pdf-text.py` (PDF a texto con pdftotext)
+- [x] `ocr.py` (OCR de imágenes con tesseract)
 
 ## Automatizaciones
 - [x] `horario-nova.py` (timer cada hora)
