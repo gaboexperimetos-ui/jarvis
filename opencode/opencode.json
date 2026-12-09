@@ -1088,7 +1088,7 @@
           },
           "limit": {
             "context": 1048576,
-            "output": 943718
+            "output": 524288
           },
           "cost": {
             "input": 0,
