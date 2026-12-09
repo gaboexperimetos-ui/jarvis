@@ -1,0 +1,8 @@
+{
+  "mcpServers": [
+    {
+      "name": "ghapi",
+      "url": "file:///home/gabo/.config/opencode/mcp/ghapi.yaml"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# GitHub API MCP Configuration
+# Used to access GitHub repositories via the gh api command
+
+ghapi:
+  name: github-api
+  path: gh-api
+  description: GitHub REST API client for repository operations
+  type: "rest"
+  rateLimit: 5000
+  endpoint: https://api.github.com

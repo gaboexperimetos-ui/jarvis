@@ -1476,9 +1476,9 @@ gateway:
   trust_recent_files_seconds: 600
 platform_toolsets:
   cli: [hermes-cli]
-  telegram: [hermes-telegram, router]
+  telegram: [hermes-telegram, router, vault_memory]
   discord: [hermes-discord]
-  whatsapp: [hermes-whatsapp, router]
+  whatsapp: [hermes-whatsapp, router, vault_memory]
   slack: [hermes-slack]
   signal: [hermes-signal]
   qqbot: [hermes-qqbot]
