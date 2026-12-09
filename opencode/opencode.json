@@ -124,6 +124,14 @@
       "url": "http://127.0.0.1:3050/",
       "enabled": true,
       "oauth": false
+    },
+    "basic-memory": {
+      "type": "local",
+      "command": [
+        "/home/gabo/.local/bin/basic-memory",
+        "mcp"
+      ],
+      "enabled": true
     }
   },
   "compaction": {
