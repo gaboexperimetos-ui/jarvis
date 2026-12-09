@@ -193,3 +193,11 @@ entorno (fuera de este archivo) bloquee algo explícitamente por sí mismo — y
 - Toolchain fijado Zig 0.14.1: `export PATH=/tmp/opencode/zig-x86_64-linux-0.14.1:$PATH` (el zig del sistema 0.17.1 rompe `build.zig`). Antes de cerrar cambios: `zig fmt --check`, `zig build`, `zig build test --summary all`, `python3 tests/http_smoke.py --binary zig-out/bin/study-platform`.
 - El segundo cerebro es el vault `~/SegundoCerebro`: lee sus notas `.md` directamente; no es un sistema RAG. Para buscar entre muchas notas, `~/Documentos` o proyectos: `python3 ~/.hermes/scripts/vault-rag.py --context -k 5 "consulta"` (solo un buscador BM25 por fragmentos; `--semantic` añade embeddings en CPU; filtra con `--only vault`, `--area Estudio`, `--path styp`). Cita la nota o ruta de origen.
 - `~/SegundoCerebro/Horario.md` y `Calendario.md` se actualizan solos (timer `horario-nova`, cada hora) desde mikareno; no los edites a mano.
+
+### Memoria persistente (Basic Memory) — obligatorio
+
+- El MCP `basic-memory` guarda memoria entre sesiones en Markdown (`~/basic-memory`, proyecto `main`). Sus tools son nativas: `bm_recent`, `bm_search`, `bm_read`, `bm_write`, `bm_edit`, etc.
+- Al empezar cualquier tarea o tema, ANTES de responder de memoria: ejecuta `bm_recent(project="main")` y, si el tema tiene relación, `bm_search(project="main", query="...")`. Si no hay actividad reciente, no asumas que el proyecto está vacío: amplia con `since="30d"` o busca por tema.
+- Cuando surja una decisión, un plan, un dato del trabajo del usuario o una preferencia, guárdalo con `bm_write(project="main", title=..., content=..., directory=...)` y dile en una línea qué guardaste y cómo deshacerlo (`bm_delete` o borrar el archivo).
+- No guardes secretos, claves ni datos sensibles.
+- No apuntes Basic Memory a `~/SegundoCerebro` salvo permiso explícito: añade frontmatter y modificaría tus notas personales.

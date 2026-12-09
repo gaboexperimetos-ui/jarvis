@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "local/bonsai-9b",
+  "model": "local/qwen4-35b-a3b-custom-qwen4-unc",
   "permissions": [
     {
       "action": "*",
@@ -131,7 +131,9 @@
         "/home/gabo/.local/bin/basic-memory",
         "mcp"
       ],
-      "enabled": true
+      "enabled": true,
+      "codemode": false,
+      "protocol": "legacy"
     }
   },
   "compaction": {
