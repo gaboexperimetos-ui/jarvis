@@ -439,8 +439,49 @@ def _now_text() -> str:
     )
 
 
+BRAIN_DB = HERMES_HOME / "scripts" / "brain-db.py"
+JARVIS_AGENT = os.environ.get("JARVIS_AGENT", "personal")
+
+
+def _brain_context(query: str, k: int = 3) -> str:
+    """Consulta el grafo de notas con scopes y devuelve contexto breve."""
+    if not BRAIN_DB.is_file():
+        return ""
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(BRAIN_DB), "search", query,
+             "--agent", JARVIS_AGENT, "-k", str(k)],
+            capture_output=True, text=True, timeout=8,
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        )
+    except Exception:
+        return ""
+    if proc.returncode != 0:
+        return ""
+    items: list[str] = []
+    for raw in (proc.stdout or "").splitlines():
+        line = (raw.strip().replace("«", "").replace("»", "")
+                .replace("[[", "").replace("]]", "").replace("**", ""))
+        if not line or line.startswith("sin resultados"):
+            continue
+        if line.startswith("- "):
+            title = re.sub(r"\[[^\]]*\]", "", line[2:]).strip()
+            title = re.sub(r"^(\S.*?)\s+/\S.*$", r"\1", title)
+            items.append(title)
+        elif items:
+            items[-1] += ": " + line
+    return "\n".join(items[:k])
+
+
 def _ask(text: str) -> str:
     system = f"{SYSTEM_PROMPT}\n\nFecha y hora actuales en el equipo: {_now_text()}."
+    memory = _brain_context(text)
+    if memory:
+        system += (
+            "\n\nDatos guardados del usuario que podrían responder a la pregunta. "
+            "Úsalos solo si vienen al caso; no menciones rutas ni nombres de "
+            "archivo y no los leas en voz alta:\n" + memory
+        )
     payload = {
         "model": MODEL,
         "messages": [

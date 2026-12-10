@@ -2146,7 +2146,11 @@
     }
   },
   "skills": [],
-  "plugins": [],
+  "plugins": [
+    "opencode-auto-resume",
+    "@tarquinen/opencode-dcp",
+    "@mohak34/opencode-notifier"
+  ],
   "commands": {},
   "provider": {
     "groq": {
