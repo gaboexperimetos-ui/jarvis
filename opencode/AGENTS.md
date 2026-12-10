@@ -194,10 +194,10 @@ entorno (fuera de este archivo) bloquee algo explícitamente por sí mismo — y
 - El segundo cerebro es el vault `~/SegundoCerebro`: lee sus notas `.md` directamente; no es un sistema RAG. Para buscar entre muchas notas, `~/Documentos` o proyectos: `python3 ~/.hermes/scripts/vault-rag.py --context -k 5 "consulta"` (solo un buscador BM25 por fragmentos; `--semantic` añade embeddings en CPU; filtra con `--only vault`, `--area Estudio`, `--path styp`). Cita la nota o ruta de origen.
 - `~/SegundoCerebro/Horario.md` y `Calendario.md` se actualizan solos (timer `horario-nova`, cada hora) desde mikareno; no los edites a mano.
 
-### Memoria persistente (Basic Memory) — obligatorio
+### Memoria persistente (backend `memory` del router) — obligatorio
 
-- El MCP `basic-memory` guarda memoria entre sesiones en Markdown (`~/basic-memory`, proyecto `main`). Sus tools son nativas: `bm_recent`, `bm_search`, `bm_read`, `bm_write`, `bm_edit`, etc.
-- Al empezar cualquier tarea o tema, ANTES de responder de memoria: ejecuta `bm_recent(project="main")` y, si el tema tiene relación, `bm_search(project="main", query="...")`. Si no hay actividad reciente, no asumas que el proyecto está vacío: amplia con `since="30d"` o busca por tema.
-- Cuando surja una decisión, un plan, un dato del trabajo del usuario o una preferencia, guárdalo con `bm_write(project="main", title=..., content=..., directory=...)` y dile en una línea qué guardaste y cómo deshacerlo (`bm_delete` o borrar el archivo).
+- La memoria vive en el backend `memory` del MCP `router` (Basic Memory, Markdown en `~/basic-memory`, proyecto `main`). Sus tools se llaman `memory_1mcp_bm_*` (`..._recent`, `..._search`, `..._read`, `..._write`, `..._edit`, etc.).
+- Al empezar cualquier tarea o tema, ANTES de responder de memoria: usa `memory_1mcp_bm_recent(project="main")` y, si el tema tiene relación, `memory_1mcp_bm_search(project="main", query="...")`. Si no hay actividad reciente, no asumas que el proyecto está vacío: amplia con `since="30d"` o busca por tema.
+- Cuando surja una decisión, un plan, un dato del trabajo del usuario o una preferencia, guárdalo con `memory_1mcp_bm_write(project="main", title=..., content=..., directory=...)` y dile en una línea qué guardaste y cómo deshacerlo.
 - No guardes secretos, claves ni datos sensibles.
 - No apuntes Basic Memory a `~/SegundoCerebro` salvo permiso explícito: añade frontmatter y modificaría tus notas personales.
