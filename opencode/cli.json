@@ -37,6 +37,9 @@
     },
     {
       "package": "/home/gabo/.config/opencode/plugins/mcp-menu"
+    },
+    {
+      "package": "/home/gabo/.config/opencode/plugins/resource-bar"
     }
   ],
   "debug": {
