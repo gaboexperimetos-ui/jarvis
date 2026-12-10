@@ -124,6 +124,21 @@
       "url": "http://127.0.0.1:3050/",
       "enabled": true,
       "oauth": false
+    },
+    "servers": {
+      "sculta": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "-p",
+          "sculta-3d",
+          "sculta-mcp"
+        ],
+        "timeout": {
+          "startup": 120000
+        }
+      }
     }
   },
   "compaction": {
