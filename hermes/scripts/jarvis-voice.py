@@ -324,12 +324,12 @@ def _beep() -> None:
         _play_wav(_beep_path)
 
 
-def _record(stream, floor: float) -> np.ndarray | None:
-    speech_thr = max(floor * 2.0, 500.0)
-    silence_thr = max(floor * 1.5, 350.0)
+def _record(stream, floor: float, onset_seconds: float = 6.0) -> np.ndarray | None:
+    speech_thr = max(floor * 1.6, 300.0)
+    silence_thr = max(floor * 1.3, 250.0)
     silence_needed = int(0.8 * SAMPLE_RATE / FRAME)
     max_frames = int(20 * SAMPLE_RATE / FRAME)
-    onset_deadline = time.monotonic() + 6.0
+    onset_deadline = time.monotonic() + onset_seconds
     frames: list[np.ndarray] = []
     onset = False
     silence_run = 0
@@ -709,42 +709,76 @@ def _speak_stream(text: str, workdir: Path) -> str:
 
 
 def _handle(stream, floor: float, engine, whisper: WhisperModel, workdir: Path) -> None:
-    t0 = time.monotonic()
+    """Un turno; si JARVIS_CONVERSATION != 0, encadena turnos sin wake."""
+    conv = os.environ.get("JARVIS_CONVERSATION", "1").strip().lower() not in (
+        "0", "false", "no", "off")
+    try:
+        conv_max = max(1, int(os.environ.get("JARVIS_CONV_MAX", "6")))
+    except ValueError:
+        conv_max = 6
+    stop_words = ("adios", "adiós", "gracias", "basta", "nada mas", "nada más",
+                  "eso es todo", "cancela", "silencio", "hasta luego")
     _beep()
     flush_until = time.monotonic() + 0.25
     while time.monotonic() < flush_until:
         stream.read(FRAME)
-    audio = _record(stream, floor)
-    if audio is None:
-        log.info("no se detectó voz tras la activación")
-        return
-    t1 = time.monotonic()
-    wav = workdir / "utterance.wav"
-    _write_wav(audio, wav)
-    text = _transcribe(whisper, wav)
-    t2 = time.monotonic()
-    if not text:
-        log.info("transcripción vacía")
-        return
-    log.info("usted: %s", text)
-    fixed = _deterministic_answer(text)
-    if fixed:
-        log.info("jarvis: %s", fixed)
-        try:
-            _speak_local(fixed, workdir)
-        except Exception as exc:
-            log.warning("voz local falló (%s); usando Edge", exc)
-            _speak_edge(fixed, workdir)
-    else:
-        try:
-            answer = _speak_stream(text, workdir)
-        except Exception as exc:
-            log.warning("streaming falló (%s); respuesta completa", exc)
-            answer = _ask(text)
-            _speak(answer, workdir)
-        log.info("jarvis: %s", answer)
-    log.info("tiempos: grabación %.2fs · STT %.2fs · modelo+voz %.2fs",
-             t1 - t0, t2 - t1, time.monotonic() - t2)
+    turns = 0
+    misses = 0
+    while _running:
+        t0 = time.monotonic()
+        audio = _record(stream, floor, 3.5 if turns > 0 else 6.0)
+        if audio is None:
+            misses += 1
+            if turns == 0:
+                log.info("no se detectó voz tras la activación")
+                return
+            if not conv or misses >= 2:
+                break
+            continue
+        misses = 0
+        t1 = time.monotonic()
+        wav = workdir / "utterance.wav"
+        _write_wav(audio, wav)
+        text = _transcribe(whisper, wav)
+        t2 = time.monotonic()
+        if not text:
+            if turns == 0 or not conv:
+                log.info("transcripción vacía")
+                return
+            continue
+        log.info("usted: %s", text)
+        low = text.lower()
+        if any(w in low for w in stop_words):
+            log.info("jarvis: hasta luego")
+            try:
+                _speak_local("Hasta luego.", workdir)
+            except Exception:
+                _speak_edge("Hasta luego.", workdir)
+            break
+        fixed = _deterministic_answer(text)
+        if fixed:
+            log.info("jarvis: %s", fixed)
+            try:
+                _speak_local(fixed, workdir)
+            except Exception as exc:
+                log.warning("voz local falló (%s); usando Edge", exc)
+                _speak_edge(fixed, workdir)
+        else:
+            try:
+                answer = _speak_stream(text, workdir)
+            except Exception as exc:
+                log.warning("streaming falló (%s); respuesta completa", exc)
+                answer = _ask(text)
+                _speak(answer, workdir)
+            log.info("jarvis: %s", answer)
+        log.info("tiempos: grabación %.2fs · STT %.2fs · modelo+voz %.2fs",
+                 t1 - t0, t2 - t1, time.monotonic() - t2)
+        turns += 1
+        if not conv or turns >= conv_max:
+            break
+        drain = time.monotonic() + 0.3
+        while time.monotonic() < drain:
+            stream.read(FRAME)
 
 
 def _selftest(engine, whisper: WhisperModel, workdir: Path) -> int:
@@ -910,7 +944,7 @@ def main() -> int:
                         else:
                             log.info("listo; pulse Super+J para hablar")
                         continue
-                    if WAKE_ENABLED and not media_playing and engine.process(frame):
+                    if WAKE_ENABLED and engine.process(frame):
                         now = time.monotonic()
                         if now - last_wake < WAKE_COOLDOWN:
                             continue
