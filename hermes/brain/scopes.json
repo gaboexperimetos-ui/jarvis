@@ -1,0 +1,75 @@
+{
+  "personal": {
+    "areas": [
+      "*"
+    ],
+    "tags": [],
+    "paths": [
+      "*"
+    ],
+    "read": true,
+    "write": true
+  },
+  "colegio": {
+    "areas": [
+      "Estudio"
+    ],
+    "tags": [
+      "estudio",
+      "colegio",
+      "horario",
+      "tareas",
+      "temario",
+      "examen",
+      "clase",
+      "escuela",
+      "10mo"
+    ],
+    "paths": [
+      "Horario",
+      "Calendario",
+      "Tareas",
+      "temario"
+    ],
+    "read": true,
+    "write": false
+  },
+  "economia": {
+    "areas": [
+      "Economía"
+    ],
+    "tags": [
+      "economia",
+      "dinero",
+      "finanzas",
+      "presupuesto",
+      "gasto"
+    ],
+    "paths": [],
+    "read": true,
+    "write": true
+  },
+  "codigo": {
+    "areas": [
+      "Proyectos",
+      "IA local"
+    ],
+    "tags": [
+      "proyecto",
+      "codigo",
+      "styp",
+      "llm",
+      "ia",
+      "opencode"
+    ],
+    "paths": [
+      "proyectos",
+      "styp",
+      "basic-memory/opencode",
+      "basic-memory/llm",
+      "basic-memory/cyberhex"
+    ],
+    "read": true,
+    "write": true
+  }
+}

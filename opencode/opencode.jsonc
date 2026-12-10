@@ -10,14 +10,281 @@
         "apiKey": "sk-cf992f37a16f8d24e57397587b96a964"
       },
       "models": {
-        "deepseek-v4.1-flash-free": {},
-        "beam-free": {},
-        "glm-5.3-flash-free": {},
-        "big-pickle": {},
-        "mimo-v2.6-flash-free": {},
-        "nemotron-3.5-lightning-free": {},
-        "nemotron-3.5-super-vl-free": {},
-        "flint-40b-free": {}
+        "big-pickle": {
+          "name": "big-pickle",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 160000,
+            "output": 32000
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "deepseek-v4.1-flash-free": {
+          "name": "deepseek-v4.1-flash-free",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 200000,
+            "output": 32000
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "flint-v1.1-free": {
+          "name": "flint-v1.1-free",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 262144,
+            "output": 262144
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "hy4-flash-free": {
+          "name": "hy4-flash-free",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 983040,
+            "output": 65536
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "iceman-free": {
+          "name": "iceman-free",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 262144,
+            "output": 131072
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "mimo-v2.6-flash-free": {
+          "name": "mimo-v2.6-flash-free",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image",
+              "audio",
+              "video"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 200000,
+            "output": 32000
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "muse-ember-1.1-free": {
+          "name": "muse-ember-1.1-free",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image",
+              "video",
+              "pdf"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 270000
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "nemotron-3.5-lightning-free": {
+          "name": "nemotron-3.5-lightning-free",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 262144,
+            "output": 262144
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "nemotron-3.5-super-vl-free": {
+          "name": "nemotron-3.5-super-vl-free",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 131072
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "seaglass-alpha-free": {
+          "name": "seaglass-alpha-free",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 131072
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "subq-savant-1.4-free": {
+          "name": "subq-savant-1.4-free",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image",
+              "pdf"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 4194304,
+            "output": 4194304
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        }
       }
     }
   },
