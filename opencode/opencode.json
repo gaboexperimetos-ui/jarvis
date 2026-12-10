@@ -1211,32 +1211,6 @@
           },
           "releaseDate": "2026-10-15"
         },
-        "particle-ai/particle-1:free": {
-          "name": "Particle AI: Particle-1 (free)",
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
-            "reasoning": {
-              "supported": true,
-              "toggle": true
-            }
-          },
-          "limit": {
-            "context": 1048576,
-            "output": 943718
-          },
-          "cost": {
-            "input": 0,
-            "output": 0
-          },
-          "releaseDate": "2026-10-28"
-        },
         "recursive/flint-v1.1:free": {
           "name": "Recursive: Flint 1.1 (free)",
           "capabilities": {
