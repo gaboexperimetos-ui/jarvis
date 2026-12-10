@@ -162,6 +162,8 @@ log = logging.getLogger("jarvis-voice")
 _running = True
 _trigger = False
 _last_frame_at = 0.0
+_current_stream = None
+_watchdog_abort = False
 _beep_path: Path | None = None
 _tts = None
 _tts_lock = threading.Lock()
@@ -710,7 +712,7 @@ def _speak_stream(text: str, workdir: Path) -> str:
 
 def _handle(stream, floor: float, engine, whisper: WhisperModel, workdir: Path) -> None:
     """Un turno; si JARVIS_CONVERSATION != 0, encadena turnos sin wake."""
-    conv = os.environ.get("JARVIS_CONVERSATION", "1").strip().lower() not in (
+    conv = os.environ.get("JARVIS_CONVERSATION", "0").strip().lower() not in (
         "0", "false", "no", "off")
     try:
         conv_max = max(1, int(os.environ.get("JARVIS_CONV_MAX", "6")))
@@ -850,15 +852,21 @@ def _frame_watchdog() -> None:
     excepción; entonces `stream.read` no vuelve y el proceso queda vivo para
     siempre. Al salir, systemd reinicia el servicio con los límites del unit.
     """
+    global _watchdog_abort
     while _running:
         time.sleep(5)
         if _last_frame_at and time.monotonic() - _last_frame_at > 20:
-            log.error("sin frames de audio en 20 s; reinicio forzado")
-            os._exit(1)
+            log.warning("sin frames >20 s; reiniciando stream")
+            _watchdog_abort = True
+            if _current_stream is not None:
+                try:
+                    _current_stream.abort()
+                except Exception:
+                    pass
 
 
 def main() -> int:
-    global _beep_path, _trigger, _last_frame_at
+    global _beep_path, _trigger, _last_frame_at, _current_stream, _watchdog_abort
     _setup_logging()
     signal.signal(signal.SIGTERM, _on_signal)
     signal.signal(signal.SIGINT, _on_signal)
@@ -907,6 +915,7 @@ def main() -> int:
         try:
             with sd.InputStream(samplerate=SAMPLE_RATE, channels=1, dtype="int16",
                                 blocksize=FRAME, device=input_device) as stream:
+                _current_stream = stream
                 if not stream.active:
                     raise RuntimeError("el stream de captura no quedó activo")
                 failures = 0
@@ -960,12 +969,18 @@ def main() -> int:
                             engine.reset()
                         log.info("escuchando «%s»…", WAKE_PHRASE)
         except Exception as exc:
-            failures += 1
-            log.error("captura de audio falló (%d/5): %s", failures, exc)
-            if failures >= 5:
-                fatal = True
-            elif _running:
-                time.sleep(min(2 ** failures, 10))
+            _current_stream = None
+            if _watchdog_abort:
+                _watchdog_abort = False
+                failures = 0
+                log.info("stream reiniciado por watchdog")
+            else:
+                failures += 1
+                log.error("captura de audio falló (%d/5): %s", failures, exc)
+                if failures >= 5:
+                    fatal = True
+                elif _running:
+                    time.sleep(min(2 ** failures, 10))
     if engine is not None:
         engine.close()
     log.info("detenido")
