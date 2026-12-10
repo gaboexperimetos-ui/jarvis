@@ -2149,7 +2149,8 @@
   "plugins": [
     "opencode-auto-resume",
     "@tarquinen/opencode-dcp",
-    "@mohak34/opencode-notifier"
+    "@mohak34/opencode-notifier",
+    "@dietrichgebert/ponytail"
   ],
   "commands": {},
   "provider": {
