@@ -115,7 +115,7 @@ model_catalog:
 
 model:
   # Primario: router free-auto (:3010) -> Ernie 5.5 / Nemotron. Local (:8098) queda de respaldo.
-  default: "qwen4-35b-a3b-custom-qwen4-unc"
+  default: "bonsai-9b"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
