@@ -90,7 +90,7 @@ VOSK_DIR = Path(os.environ.get(
 # palabra ante cualquier voz (YouTube, conversaciones) y se activaba sola.
 WAKE_GRAMMAR = json.dumps(["hey jarvis", "[unk]"])
 _WAKE_RE = re.compile(r"^(?:(?:hey|ey|ei|hei)\s+)?(?:jarvis|yarvis|yarbis|jarbis)$")
-WAKE_MIN_CONF = float(os.environ.get("JARVIS_WAKE_MIN_CONF", "0.92"))
+WAKE_MIN_CONF = float(os.environ.get("JARVIS_WAKE_MIN_CONF", "0.8"))
 WAKE_COOLDOWN = float(os.environ.get("JARVIS_WAKE_COOLDOWN", "3.0"))
 WAKE_ENABLED = os.environ.get("JARVIS_WAKE_ENABLED", "0").lower() not in ("0", "false", "no", "off")
 
@@ -953,7 +953,7 @@ def main() -> int:
                         else:
                             log.info("listo; pulse Super+J para hablar")
                         continue
-                    if WAKE_ENABLED and engine.process(frame):
+                    if WAKE_ENABLED and not media_playing and engine.process(frame):
                         now = time.monotonic()
                         if now - last_wake < WAKE_COOLDOWN:
                             continue
