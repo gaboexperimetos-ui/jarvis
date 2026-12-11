@@ -1,9 +1,9 @@
 {
-  "last_report_path": "/home/gabo/.hermes/profiles/colegio/logs/curator/20261204-160807",
-  "last_run_at": "2026-12-04T16:08:07.331492+00:00",
-  "last_run_duration_seconds": 0.417972,
+  "last_report_path": "/home/gabo/.hermes/profiles/colegio/logs/curator/20261211-214417",
+  "last_run_at": "2026-12-11T21:44:17.078881+00:00",
+  "last_run_duration_seconds": 0.715535,
   "last_run_summary": "auto: no changes; llm: skipped (consolidation off)",
   "last_run_summary_shown_at": "2026-11-20T14:12:31.515100+00:00",
   "paused": false,
-  "run_count": 2
+  "run_count": 3
 }
