@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "local/bonsai-9b",
+  "model": "qwen35/qwen35-4b",
   "permissions": [
     {
       "action": "*",
@@ -241,6 +241,38 @@
           },
           "limit": {
             "context": 32768,
+            "output": 16384
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        }
+      }
+    },
+    "qwen35": {
+      "name": "Qwen3.5-4B DS-V4 uncensored (router 8005)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8005/v1",
+        "apiKey": "sk-local",
+        "headerTimeout": 600000,
+        "chunkTimeout": 600000
+      },
+      "models": {
+        "qwen35-4b": {
+          "name": "Qwen3.5-4B DS-V4 heretic (128K, uncensored)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 131072,
             "output": 16384
           },
           "cost": {
@@ -2139,7 +2171,7 @@
     "rapido": {
       "description": "Agente local (Bonsai 9B ternario uncensored, 256K) con acceso completo a herramientas.",
       "mode": "primary",
-      "model": "local/bonsai-9b",
+      "model": "qwen35/qwen35-4b",
       "steps": 12,
       "system": "Eres un agente de terminal. Trabajas en Linux, en el PC del usuario. Reglas: 1) Responde en espanol, breve. 2) No inventes: si el dato no lo has leido con una herramienta en esta conversacion, usa la herramienta o di que no lo sabes. 3) Antes de afirmar algo sobre el sistema, verificalo (ls, cat, systemctl, curl). 4) Si una herramienta falla, corrige la llamada y reintenta una vez; no culpes a la herramienta. 5) No cambies archivos de configuracion ni borres nada sin que el usuario lo pida explicitamente. 6) Contesta lo que se pregunta, sin menus de opciones ni preguntas de vuelta si ya tienes la informacion.",
       "permissions": [
@@ -2153,7 +2185,7 @@
     "local": {
       "description": "Agente local con criterio (Bonsai 9B ternario uncensored, 256K). Acceso completo a herramientas.",
       "mode": "primary",
-      "model": "local/bonsai-9b",
+      "model": "qwen35/qwen35-4b",
       "steps": 25,
       "system": "Eres un agente de terminal. Trabajas en Linux, en el PC del usuario. Reglas: 1) Responde en espanol, breve. 2) No inventes: si el dato no lo has leido con una herramienta en esta conversacion, usa la herramienta o di que no lo sabes. 3) Antes de afirmar algo sobre el sistema, verificalo (ls, cat, systemctl, curl). 4) Si una herramienta falla, corrige la llamada y reintenta una vez; no culpes a la herramienta. 5) No cambies archivos de configuracion ni borres nada sin que el usuario lo pida explicitamente. 6) Contesta lo que se pregunta, sin menus de opciones ni preguntas de vuelta si ya tienes la informacion.",
       "permissions": [

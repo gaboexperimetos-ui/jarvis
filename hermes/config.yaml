@@ -107,6 +107,13 @@ providers:
       - nvidia/nemotron-3.5-lightning:free
       - particle-ai/particle-1:free
       - google/gemma-4-31b-it:free
+  qwen35:
+    name: "Qwen3.5-4B DS-V4 uncensored"
+    base_url: "http://127.0.0.1:8005/v1"
+    api_key: "sk-local"
+    model: "qwen35-4b"
+    models:
+      - qwen35-4b
 
 model_catalog:
   # El picker muestra el router free-auto (:3010, incluye Ernie) y Local (:8098).
@@ -115,7 +122,7 @@ model_catalog:
 
 model:
   # Primario: router free-auto (:3010) -> Ernie 5.5 / Nemotron. Local (:8098) queda de respaldo.
-  default: "bonsai-9b"
+  default: "qwen35-4b"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
