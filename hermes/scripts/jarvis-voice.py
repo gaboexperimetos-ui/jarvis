@@ -22,6 +22,7 @@ import tempfile
 import threading
 import time
 import unicodedata
+import urllib.parse
 import urllib.request
 import wave
 from collections import deque
@@ -710,6 +711,124 @@ def _speak_stream(text: str, workdir: Path) -> str:
     return _clean_for_speech(full)
 
 
+# --- Acciones reales en el PC (voz -> hechos) -------------------------------
+# shortcut: parser determinista por verbos; ampliar con tool-calling del modelo
+# cuando el router soporte function calling de forma fiable.
+SITE_MAP = {
+    "youtube": "https://www.youtube.com", "google": "https://www.google.com",
+    "gmail": "https://mail.google.com", "correo": "https://mail.google.com",
+    "chatgpt": "https://chatgpt.com", "gemini": "https://gemini.google.com",
+    "github": "https://github.com", "wikipedia": "https://es.wikipedia.org",
+    "classroom": "https://classroom.google.com", "drive": "https://drive.google.com",
+    "maps": "https://maps.google.com", "mapas": "https://maps.google.com",
+    "tiktok": "https://www.tiktok.com", "instagram": "https://www.instagram.com",
+    "facebook": "https://www.facebook.com", "whatsapp": "https://web.whatsapp.com",
+    "twitter": "https://x.com", "x": "https://x.com", "netflix": "https://www.netflix.com",
+    "shopify": "https://admin.shopify.com", "spotify": "https://open.spotify.com",
+}
+APP_MAP = {
+    "firefox": ["firefox"], "navegador": ["firefox"],
+    "chrome": ["google-chrome-stable"], "chromium": ["chromium"],
+    "terminal": ["x-terminal-emulator"], "consola": ["x-terminal-emulator"],
+    "archivos": ["xdg-open", str(Path.home())],
+    "vscode": ["code"], "codigo": ["code"], "editor": ["code"],
+    "spotify": ["spotify"], "musica": ["spotify"],
+    "telegram": ["telegram-desktop"], "discord": ["discord"],
+    "calculadora": ["gnome-calculator"], "camara": ["cheese"],
+    "configuracion": ["gnome-control-center"], "ajustes": ["gnome-control-center"],
+}
+_DENY = ("rm -rf /", "mkfs", "dd if=", ":(){", "chmod -r 777 /",
+         "shutdown", "poweroff", "reboot")
+
+
+def _fold(text: str) -> str:
+    t = unicodedata.normalize("NFKD", text or "")
+    return "".join(c for c in t if not unicodedata.combining(c)).lower().strip()
+
+
+def _launch(argv, workdir: Path) -> bool:
+    try:
+        subprocess.Popen(argv, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
+        return True
+    except Exception as exc:
+        log.warning("no pude lanzar %s: %s", argv, exc)
+        return False
+
+
+def _open_target(target: str, workdir: Path) -> bool:
+    t = target.strip().strip(".!?")
+    if not t:
+        return False
+    if t.startswith(("http://", "https://", "www.")):
+        url = t if "://" in t else "https://" + t
+        return _launch(["xdg-open", url], workdir)
+    if t in APP_MAP:
+        return _launch(APP_MAP[t], workdir)
+    if t in SITE_MAP:
+        return _launch(["xdg-open", SITE_MAP[t]], workdir)
+    p = Path(t).expanduser()
+    if "/" in t or p.exists():
+        return _launch(["xdg-open", str(p)], workdir)
+    if " " not in t:
+        return _launch(["xdg-open", f"https://{t.replace(' ', '')}.com"], workdir)
+    return _launch(["xdg-open", "https://duckduckgo.com/?q=" +
+                    urllib.parse.quote(t)], workdir)
+
+
+def _run_action(text: str, workdir: Path):
+    """Si el texto es una orden de PC, la ejecuta y devuelve confirmación."""
+    t = _fold(text).strip(" .!?")
+    if not t:
+        return None
+    m = re.match(r"^(abre|abrir|abreme|abrime|lanza|lanzar|inicia)\s+(.+)$", t)
+    if m:
+        target = re.sub(r"^(?:el|la|los|las|un|una|mi|mis)\s+", "", m.group(2))
+        ok = _open_target(target, workdir)
+        return ("Abriendo " + target) if ok else ("No pude abrir " + target)
+    m = re.match(r"^(cierra|cerrar|mata)\s+(.+)$", t)
+    if m:
+        app = m.group(2).strip()
+        try:
+            subprocess.Popen(["pkill", "-f", app], stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True)
+            return "Cerrando " + app
+        except Exception:
+            return "No pude cerrar " + app
+    m = re.match(r"^(busca|buscar|investiga)\s+(.+)$", t)
+    if m:
+        q = m.group(2)
+        _launch(["xdg-open", "https://duckduckgo.com/?q=" +
+                 urllib.parse.quote(q)], workdir)
+        return "Buscando " + q
+    m = re.match(r"^(reproduce|pon|poner|toca)\s+(.+)$", t)
+    if m:
+        q = m.group(2)
+        _launch(["xdg-open", "https://www.youtube.com/results?search_query=" +
+                 urllib.parse.quote(q)], workdir)
+        return "Reproduciendo " + q + " en YouTube"
+    if any(w in t for w in ("sube el volumen", "subir volumen", "mas volumen")):
+        _launch(["pactl", "set-sink-volume", "@DEFAULT_SINK@", "+10%"], workdir)
+        return "Subiendo el volumen"
+    if any(w in t for w in ("baja el volumen", "bajar volumen", "menos volumen")):
+        _launch(["pactl", "set-sink-volume", "@DEFAULT_SINK@", "-10%"], workdir)
+        return "Bajando el volumen"
+    if t in ("silencio", "mutear", "mute", "silencia"):
+        _launch(["pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle"], workdir)
+        return "Silenciando"
+    if any(w in t for w in ("bloquea", "bloquear pantalla", "bloquea el equipo")):
+        _launch(["loginctl", "lock-session"], workdir)
+        return "Bloqueando la pantalla"
+    m = re.match(r"^(ejecuta|ejecutar|corre|correr|comando)\s+(.+)$", t)
+    if m:
+        cmd = m.group(2)
+        if any(d in cmd for d in _DENY):
+            return "Ese comando es peligroso; no lo ejecuto por voz"
+        _launch(["bash", "-lc", cmd], workdir)
+        return "Ejecutando el comando"
+    return None
+
+
 def _handle(stream, floor: float, engine, whisper: WhisperModel, workdir: Path) -> None:
     """Un turno; si JARVIS_CONVERSATION != 0, encadena turnos sin wake."""
     conv = os.environ.get("JARVIS_CONVERSATION", "0").strip().lower() not in (
@@ -757,7 +876,10 @@ def _handle(stream, floor: float, engine, whisper: WhisperModel, workdir: Path) 
             except Exception:
                 _speak_edge("Hasta luego.", workdir)
             break
-        fixed = _deterministic_answer(text)
+        action_reply = _run_action(text, workdir)
+        if action_reply:
+            log.info("jarvis (acción): %s", action_reply)
+        fixed = action_reply or _deterministic_answer(text)
         if fixed:
             log.info("jarvis: %s", fixed)
             try:
