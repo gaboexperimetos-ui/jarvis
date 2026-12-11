@@ -232,8 +232,12 @@
           "name": "qwen3-8b (abliterated IQ3_XXS 8B uncensored, 32K)",
           "capabilities": {
             "tools": true,
-            "input": [ "text" ],
-            "output": [ "text" ]
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
           },
           "limit": {
             "context": 32768,
