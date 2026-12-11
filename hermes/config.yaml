@@ -86,15 +86,6 @@ plugins:
 # =============================================================================
   disabled: []
 providers:
-  local:
-    name: "Local"
-    base_url: "http://127.0.0.1:8098/v1"
-    api_key: "sk-local"
-    model: "bonsai"
-    models:
-      - bonsai
-      - deepseek4b
-      - qwen4
   router:
     name: "Free Router"
     base_url: "http://127.0.0.1:3010/v1"
@@ -2581,14 +2572,7 @@ updates:
 #   # that expires mid-session. For a single provider whose token needs
 #   # re-minting during a session, use `providers.<name>.key_cmd` instead.
 
-# --- Fallbacks locales (ultimo recurso) en :8098 ---
 # El router free-auto ya falla entre modelos cloud; esto es el respaldo local.
-fallback_providers:
-  - provider: "custom:local"
-    model: "deepseek4b"
-    base_url: "http://127.0.0.1:8098/v1"
-    api_key: "sk-local"
-
 # Servidor llama.cpp externo ya en marcha (router.ini) en :8004.
 # Permite que el cerebro local se detecte como "encendido" sin que Hermes lo gestione.
 local_runtime:
@@ -2626,8 +2610,8 @@ auxiliary:
     timeout: 60
   goal_judge:
     provider: "custom:local"
-    model: bonsai
-    base_url: "http://127.0.0.1:8098/v1"
+    model: qwen35-4b
+    base_url: "http://127.0.0.1:8004/v1"
     api_key: sk-local
     timeout: 60
 wake_word:
