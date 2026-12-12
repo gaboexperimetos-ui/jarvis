@@ -781,7 +781,26 @@ def _run_action(text: str, workdir: Path):
     t = _fold(text).strip(" .!?")
     if not t:
         return None
-    m = re.match(r"^(abre|abrir|abreme|abrime|lanza|lanzar|inicia)\s+(.+)$", t)
+    # YouTube por canción o pestaña (aunque diga «abren ... pestaña de youtube»)
+    if "youtube" in t and any(w in t for w in (
+            "cancion", "reproduce", "pon", "poner", "toca",
+            "pestana", "musica", "busca")):
+        q = t
+        for sep in ("cancion de", "cancion", " de la banda", " de "):
+            if sep in q:
+                q = q.split(sep, 1)[1]
+                break
+        q = re.sub(r"^(?:el|la|los|las|un|una)\s+", "", q).strip(" ,.")
+        if q:
+            _launch(["xdg-open", "https://www.youtube.com/results?search_query=" +
+                     urllib.parse.quote(q)], workdir)
+            return "Abriendo YouTube con " + q
+    # Abrir el navegador (el del sistema, p. ej. Zen)
+    if "navegador" in t and re.search(
+            r"\b(abre|abren|abro|abrir|abreme|abrime|lanza|inicia)\b", t):
+        _launch(["xdg-open", "https://www.google.com"], workdir)
+        return "Abriendo el navegador"
+    m = re.match(r"^(abre|abren|abro|abrir|abreme|abrime|lanza|lanzar|inicia)\s+(.+)$", t)
     if m:
         target = re.sub(r"^(?:el|la|los|las|un|una|mi|mis)\s+", "", m.group(2))
         ok = _open_target(target, workdir)
