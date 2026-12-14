@@ -22,7 +22,7 @@
       "options": {
         "judge": {
           "providerID": "qwen35",
-          "id": "qwen35-4b"
+          "id": "deepseek-4.1"
         },
         "maxTurns": 500,
         "stallTurns": 8,

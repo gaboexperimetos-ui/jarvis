@@ -102,9 +102,9 @@ providers:
     name: "Qwen3.5-4B DS-V4 uncensored"
     base_url: "http://127.0.0.1:8005/v1"
     api_key: "sk-local"
-    model: "qwen35-4b"
+    model: "deepseek-4.1"
     models:
-      - qwen35-4b
+      - deepseek-4.1
 
 model_catalog:
   # El picker muestra el router free-auto (:3010, incluye Ernie) y Local (:8098).
@@ -113,7 +113,7 @@ model_catalog:
 
 model:
   # Primario: router free-auto (:3010) -> Ernie 5.5 / Nemotron. Local (:8098) queda de respaldo.
-  default: "qwen35-4b"
+  default: "deepseek-4.1"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
@@ -2610,7 +2610,7 @@ auxiliary:
     timeout: 60
   goal_judge:
     provider: "custom:local"
-    model: qwen35-4b
+    model: deepseek-4.1
     base_url: "http://127.0.0.1:8004/v1"
     api_key: sk-local
     timeout: 60
