@@ -1210,6 +1210,31 @@
           },
           "releaseDate": "2026-12-01"
         },
+        "z-ai/glm-5.3:free": {
+          "name": "Z.ai: GLM 5.3 (free)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 943718
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "releaseDate": "2026-08-18"
+        },
         "~recursive/flint-latest:free": {
           "name": "Recursive: Flint Latest (free)",
           "capabilities": {
@@ -1234,6 +1259,31 @@
             "output": 0
           },
           "releaseDate": "2026-12-02"
+        },
+        "~z-ai/glm-latest:free": {
+          "name": "Z.ai: GLM Latest (free)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 943718
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "releaseDate": "2026-08-19"
         },
         "openrouter/free": {
           "name": "Free Models Router",
