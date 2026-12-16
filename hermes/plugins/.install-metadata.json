@@ -10,5 +10,53 @@
     "pinned": true,
     "revision": "610da681bc9d1ce86b7ce600ace33d3e614d09c9",
     "source": "https://github.com/NousResearch/hermes-official-plugins#advanced-delegation"
+  },
+  "google": {
+    "catalog": {
+      "name": "google",
+      "pin": "b39209a8450d8c67adcc25a6f988574574681da1",
+      "repo": "https://github.com/NousResearch/hermes-official-plugins",
+      "sha": "b39209a8450d8c67adcc25a6f988574574681da1",
+      "tier": "official"
+    },
+    "pinned": true,
+    "revision": "b39209a8450d8c67adcc25a6f988574574681da1",
+    "source": "https://github.com/NousResearch/hermes-official-plugins#google"
+  },
+  "hermes-mobile-app-connector": {
+    "catalog": {
+      "name": "hermes-mobile-app-connector",
+      "pin": "b9edfe2e231aa896917703dc7c968cf51a7ac322",
+      "repo": "https://github.com/NousResearch/hermes-official-plugins",
+      "sha": "b9edfe2e231aa896917703dc7c968cf51a7ac322",
+      "tier": "official"
+    },
+    "pinned": true,
+    "revision": "b9edfe2e231aa896917703dc7c968cf51a7ac322",
+    "source": "https://github.com/NousResearch/hermes-official-plugins#hermes-mobile-app-connector"
+  },
+  "qqbot": {
+    "catalog": {
+      "name": "qqbot",
+      "pin": "a2cd37a61a887b9f82125be046bb7e096e349610",
+      "repo": "https://github.com/NousResearch/hermes-official-plugins",
+      "sha": "a2cd37a61a887b9f82125be046bb7e096e349610",
+      "tier": "official"
+    },
+    "pinned": true,
+    "revision": "a2cd37a61a887b9f82125be046bb7e096e349610",
+    "source": "https://github.com/NousResearch/hermes-official-plugins#qqbot"
+  },
+  "weixin": {
+    "catalog": {
+      "name": "weixin",
+      "pin": "53b5b5b543e65c27c110bb985a7b36117d85274e",
+      "repo": "https://github.com/NousResearch/hermes-official-plugins",
+      "sha": "53b5b5b543e65c27c110bb985a7b36117d85274e",
+      "tier": "official"
+    },
+    "pinned": true,
+    "revision": "53b5b5b543e65c27c110bb985a7b36117d85274e",
+    "source": "https://github.com/NousResearch/hermes-official-plugins#weixin"
   }
 }

@@ -69,9 +69,11 @@ attachments:
 plugins:
   # Plugins opt-in: solo se cargan los listados aqui.
   enabled:
+    - google
+    - hermes-mobile-app-connector
+    - qqbot
+    - weixin
     - whatsapp-triage
-  # Margen para que el plugin de escalado consulte al modelo local y devuelva
-  # su respuesta antes de que el hook se abandone (segundos).
   hook_callback_timeout: 200
   # Deadline for each Git clone, fetch or checkout during plugin install. Default: 300
   # seconds. Subdirectory installs download only that folder.
@@ -81,6 +83,7 @@ plugins:
 # =============================================================================
 # Model Configuration
 # =============================================================================
+  disabled: []
 model:
   # EXPERTO de area: usa el router local free-auto (:3010) con la misma cadena
   # de respaldo. Bonsai-9b queda como ultimo recurso.
@@ -2501,6 +2504,11 @@ wake_word:
   sensitivity: 0.6
   surface: auto
   start_new_session: true
+_default_plugins_installed:
+  - google
+  - hermes-mobile-app-connector
+  - qqbot
+  - weixin
 
 # Avisos de ciclo de vida: silenciar el «♻️ Gateway online/restarted» en Telegram
 # (cada reinicio del gateway enviaba un mensaje extra al chat).

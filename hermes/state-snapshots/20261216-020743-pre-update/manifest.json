@@ -1,0 +1,24 @@
+{
+  "id": "20261216-020743-pre-update",
+  "timestamp": "20261216-020743",
+  "label": "pre-update",
+  "file_count": 13,
+  "total_size": 8806158,
+  "files": {
+    "state.db": 8441856,
+    "config.yaml": 138721,
+    ".env": 31288,
+    "auth.json": 4205,
+    "cron/executions.db": 24576,
+    "gateway_state.json": 1014,
+    "channel_directory.json": 236,
+    "processes.json": 2,
+    "projects.db": 45056,
+    "kanban.db": 118784,
+    "platforms/pairing/.lock": 0,
+    "platforms/pairing/whatsapp-pending.json": 260,
+    "platforms/pairing/_rate_limits.json": 160
+  },
+  "failed_dbs": [],
+  "oversized_skipped": []
+}
