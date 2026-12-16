@@ -4,7 +4,7 @@ set -euo pipefail
 export HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
 
 PY=""
-for cand in "$HERMES_HOME"/installs/*/environments/*/venv/bin/python; do
+for cand in "$HOME"/.venvs/*/bin/python "$HERMES_HOME"/installs/*/environments/*/venv/bin/python; do
     [ -x "$cand" ] || continue
     if "$cand" -c 'import sherpa_onnx, sounddevice, faster_whisper, edge_tts, vosk' >/dev/null 2>&1; then
         PY="$cand"
