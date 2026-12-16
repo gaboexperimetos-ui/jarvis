@@ -1,0 +1,49 @@
+{
+ "install_root": "/home/gabo/.hermes/hermes-agent",
+ "owner": {
+  "ct": "ct:1797447638.890",
+  "pid": 140602
+ },
+ "schema": 1,
+ "token": {
+  "baselines": [
+   {
+    "dirty_at_pause": [],
+    "dirty_digests": {},
+    "pause_id": "8ef61f3d2c3045cba698f51d9d38f414",
+    "pre_sha": "3158e0779add50282a6fa69e16e4eb2a26a9a623"
+   }
+  ],
+  "identities": {
+   "996": "ct:1797446622.190"
+  },
+  "pause_id": "8ef61f3d2c3045cba698f51d9d38f414",
+  "platform": "posix",
+  "posix_stopped": true,
+  "posix_units": [
+   {
+    "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/hermes-gateway.service",
+    "ct": 919,
+    "home": "/home/gabo/.hermes",
+    "kind": "systemd",
+    "pid": 996,
+    "scope": "user",
+    "unit": "hermes-gateway"
+   }
+  ],
+  "profiles": {},
+  "resume_needed": true,
+  "stop_markers": {
+   "996": "/home/gabo/.hermes/.gateway-planned-stop.json"
+  },
+  "stop_requested": [
+   "996"
+  ],
+  "stop_sent": [
+   "996"
+  ],
+  "stopper_pid": 140602,
+  "unmapped": [],
+  "unmapped_pids": []
+ }
+}

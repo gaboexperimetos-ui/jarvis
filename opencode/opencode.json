@@ -139,6 +139,14 @@
           "startup": 120000
         }
       }
+    },
+    "prism": {
+      "type": "local",
+      "command": [
+        "/home/gabo/.local/bin/prism-native-host",
+        "mcp"
+      ],
+      "enabled": true
     }
   },
   "compaction": {

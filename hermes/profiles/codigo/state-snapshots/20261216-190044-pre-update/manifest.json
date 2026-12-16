@@ -1,12 +1,12 @@
 {
-  "id": "20261216-020743-pre-update",
-  "timestamp": "20261216-020743",
+  "id": "20261216-190044-pre-update",
+  "timestamp": "20261216-190044",
   "label": "pre-update",
   "file_count": 5,
-  "total_size": 984031,
+  "total_size": 758724,
   "files": {
-    "state.db": 749568,
-    "config.yaml": 133957,
+    "state.db": 524288,
+    "config.yaml": 133930,
     ".env": 30874,
     "cron/executions.db": 24576,
     "projects.db": 45056

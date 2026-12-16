@@ -169,6 +169,14 @@ entorno (fuera de este archivo) bloquee algo explícitamente por sí mismo — y
 - `/opt/models/qwen3.5-4b-dsv4-unc-gguf/DeepSeek-V4-Pro-Qwen3.5-4B-UNCENSORED-heretic.Q4_K_M.gguf` (2,78 GB, respaldo; ya sin preset)
 - Borrados a proposito: Qwen3.8 (daba respuestas raras), MiMo oficial y heretic, Ornith, Qwen2.5-coder, Spark, LFM3 Q4. **No los busques ni los descargues de nuevo sin que se pida.**
 
+### Descargas: usar Prism (obligatorio)
+
+- **Toda descarga de archivos, videos o magnet/torrent usa Prism** (gestor multiconxión, hasta 32 conexiones por archivo); no uses curl/wget para descargar salvo que Prism no aplique o el usuario diga otra cosa. Prism es `prismdl.site` (MIT); no lo confundas con PrismML, el fork de llama.cpp.
+- Instalado en `~/.local/bin/prism` y `~/.local/bin/prism-native-host` (v1.3.4); datos en `~/.local/share/prism`; autostart en `~/.config/autostart/Prism.desktop`.
+- MCP `prism` configurado en `~/.config/opencode/opencode.json` (stdio: `prism-native-host mcp`) y automatización activada en Prism. Tools: `add_download`, `list_downloads`, `get_download`, `wait_for_download`, `pause_downloads`, `resume_downloads`, `remove_downloads`, `get_statistics`, `list_queues`, `start_queue`, `stop_queue`, `set_speed_limit`, `show_prism`.
+- Si las tools MCP no están disponibles en la sesión, usa el CLI: `~/.local/bin/prism-native-host add "<url>" --folder <dir> --wait --json` (sin `--folder` va a la carpeta configurada en Prism; para video `--quality 720` o `--quality audio`). Prism se autoarranca si no está abierto.
+- `remove_downloads`/`remove` solo quita de la lista; Prism nunca borra archivos.
+
 ### OpenCode
 
 - Config: `~/.config/opencode/opencode.json` (proveedor `local`), `cli.json` (TUI), este `AGENTS.md`.

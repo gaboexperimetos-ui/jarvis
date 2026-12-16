@@ -7,7 +7,7 @@
 # Schema version of this file. The installers copy it to seed config.yaml, and
 # `hermes update` uses it to know which one-time migrations the file already
 # has. Hermes manages it: do not copy it into another config.
-_config_version: 54
+_config_version: 59
 
 # =============================================================================
 # Database Configuration
@@ -69,12 +69,11 @@ attachments:
 plugins:
   # Plugins opt-in: solo se cargan los listados aqui.
   enabled:
-    - advanced-delegation
-    - escalado-local
-    - vault-memory
+    - google
+    - hermes-mobile-app-connector
+    - qqbot
+    - weixin
     - whatsapp-triage
-    - free-rotator
-    - telegram-commands
   hook_callback_timeout: 200
   # Deadline for each Git clone, fetch or checkout during plugin install. Default: 300
   # seconds. Subdirectory installs download only that folder.
@@ -85,35 +84,10 @@ plugins:
 # Model Configuration
 # =============================================================================
   disabled: []
-providers:
-  router:
-    name: "Free Router"
-    base_url: "http://127.0.0.1:3010/v1"
-    api_key: "${FREE_ROUTER_KEY}"
-    model: "free-auto"
-    models:
-      - free-auto
-      - nvidia/nemotron-3-ultra-550b-a55b:free
-      - nvidia/nemotron-3.5-super-vl:free
-      - nvidia/nemotron-3.5-lightning:free
-      - particle-ai/particle-1:free
-      - google/gemma-4-31b-it:free
-  qwen35:
-    name: "Qwen3.5-4B DS-V4 uncensored"
-    base_url: "http://127.0.0.1:8005/v1"
-    api_key: "sk-local"
-    model: "deepseek-4.1"
-    models:
-      - deepseek-4.1
-
-model_catalog:
-  # El picker muestra el router free-auto (:3010, incluye Ernie) y Local (:8098).
-  # "openrouter" sigue excluido; quitalo si quieres ver tambien la nube directa.
-  excluded_providers: [openrouter]
-
 model:
-  # Primario: router free-auto (:3010) -> Ernie 5.5 / Nemotron. Local (:8098) queda de respaldo.
-  default: "deepseek-4.1"
+  # EXPERTO de area: usa el router local free-auto (:3010) con la misma cadena
+  # de respaldo. Bonsai-9b queda como ultimo recurso.
+  default: "free-auto"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
@@ -145,14 +119,9 @@ model:
   #   It works with both no-auth and auth-enabled server modes.
   #
   # Can also be overridden for a single invocation with the --provider flag.
-  # Primario: router free-auto (:3010). Local (:8098) disponible en el picker.
-  provider: "custom:router"
-  base_url: "http://127.0.0.1:8004/v1"
+  provider: "custom"
+  base_url: "http://127.0.0.1:3010/v1"
   api_key: "${FREE_ROUTER_KEY}"
-  context_length: 256000
-
-  # OpenRouter resuelve credenciales y contexto solo. No fijar context_length:
-  # el modelo tiene 1M y Hermes lo autodetecta.
 
   # Stream API responses from the provider (default: true). The agent core
   # prefers streaming for every turn — subagents included — for liveness
@@ -1488,19 +1457,7 @@ gateway:
   startup_watchdog: true
   startup_watchdog_timeout_seconds: 300
   write_sessions_json: true
-  multiplex_profiles: true
   auto_multiplex_migration: true
-  profile_routes:
-    # Grupo de 10mo B (colegio) -> perfil escolar aislado.
-    - name: 10mo-b
-      platform: whatsapp
-      chat_id: "120363413655061253@g.us"
-      profile: colegio
-    # Grupo de padres y madres de 10mo -> mismo perfil escolar.
-    - name: 10mo-padres
-      platform: whatsapp
-      chat_id: "593999781366-1513089963@g.us"
-      profile: colegio
   scale_to_zero:
     idle_timeout_minutes: 2
   restart_loop_guard:
@@ -1518,79 +1475,11 @@ gateway:
   media_delivery_allow_dirs: []
   trust_recent_files: true
   trust_recent_files_seconds: 600
-  api_server:
-    max_concurrent_runs: 10
-    history_tool_output_max_chars: 0
-  # Post-interrupt grace for running agents during an unexpected SIGTERM.
-  # Adapter, bridge, and database teardown starts after this many seconds even
-  # if an agent has not unwound. Keep it below the service-manager stop budget.
-  # signal_interrupt_grace_timeout: 1
-
-  # Let platform adapters honor HTTP_PROXY / HTTPS_PROXY / NO_PROXY (and
-  # SSL_CERT_FILE) from the process environment, plus macOS system-proxy
-  # auto-detection. Set to false when the gateway inherits a proxy it must not
-  # use (e.g. a Windows Scheduled Task picking up a local Clash/V2Ray proxy that
-  # isn't running). Explicit per-platform vars like DISCORD_PROXY still apply.
-  # trust_env: true
-
-  # Debug guard: flag SessionDB (state.db) calls made on the gateway event loop,
-  # where slow storage blocks every platform. "warn" logs each call site once with
-  # its stack; "raise" fails the call (CI / development). Off by default.
-  # sessiondb_loop_guard: off
-
-# =============================================================================
-# Toolsets
-# =============================================================================
-# Control which tools the agent has access to.
-# Use `hermes tools` to interactively enable/disable tools per platform.
-
-# =============================================================================
-# Platform Toolsets (per-platform tool configuration)
-# =============================================================================
-# Override which toolsets are available on each platform.
-# If a platform isn't listed here, its built-in default is used.
-#
-# You can use EITHER:
-#   - A preset like "hermes-cli" or "hermes-telegram" (curated tool set)
-#   - A list of individual toolsets to compose your own (see list below)
-#
-# Supported platform keys: cli, telegram, discord, whatsapp, slack, qqbot, teams, google_chat
-#
-# Examples:
-#
-#   # Use presets (same as defaults):
-#   platform_toolsets:
-#     cli: [hermes-cli]
-#     telegram: [hermes-telegram]
-#
-#   # Custom: give Telegram only web + terminal + file + planning:
-#   platform_toolsets:
-#     telegram: [web, terminal, file, todo]
-#
-#   # Custom: CLI without browser or image gen:
-#   platform_toolsets:
-#     cli: [web, terminal, file, skills, todo, tts, cronjob]
-#
-#   # Restrictive: Discord gets read-only tools only:
-#   platform_toolsets:
-#     discord: [web, vision, skills, todo]
-#
-# If not set, defaults are:
-#   cli:           hermes-cli            (everything + cronjob management)
-#   telegram:      hermes-telegram       (terminal, file, web, vision, image, tts, browser, skills, todo, cronjob, messaging)
-#   discord:       hermes-discord        (same as telegram)
-#   whatsapp:      hermes-whatsapp       (same as telegram)
-#   slack:         hermes-slack          (same as telegram)
-#   signal:        hermes-signal         (same as telegram)
-#   qqbot:            hermes-qqbot            (same as telegram)
-#   teams:            hermes-teams            (same as telegram)
-#   google_chat:      hermes-google_chat      (same as telegram)
-#
 platform_toolsets:
   cli: [hermes-cli]
-  telegram: [hermes-telegram, router, vault_memory]
+  telegram: [web, todo, router]
   discord: [hermes-discord]
-  whatsapp: [hermes-whatsapp, router, vault_memory]
+  whatsapp: [web, todo, router]
   slack: [hermes-slack]
   signal: [hermes-signal]
   qqbot: [hermes-qqbot]
@@ -1852,7 +1741,7 @@ platform_toolsets:
 # Providers: local (free, faster-whisper) | groq (free tier) | openai (Whisper API) | mistral (Voxtral Transcribe)
 # Set the corresponding API key in .env: GROQ_API_KEY, OPENAI_API_KEY, or MISTRAL_API_KEY.
 stt:
-  enabled: false
+  enabled: true
   provider: "local"          # faster-whisper en CPU: la GPU esta ocupada por el modelo local
   # --- Cloud pre-upload silence trim (groq/openai/mistral/xai/elevenlabs/deepinfra) ---
   # Local whisper gets Silero VAD; cloud endpoints otherwise receive raw audio —
@@ -1886,7 +1775,7 @@ stt:
   #   plugin providers       -> `prompt` in `**extra`; plugin owns limits
   # prompt: "Hermes, Teknium, Nous Research, kanban"
   local:
-    model: "turbo"             # tiny | base | small | medium | large-v3 | turbo (mejor español)
+    model: "base"              # tiny | base | small | medium | large-v3 | turbo
     device: "cpu"              # la GPU esta ocupada por el modelo local; en CPU no hay OOM
     compute_type: "int8"       # rapido y ligero en CPU
     # language: ""             # blank = inherit stt.language; set "en", "es", "fr", etc. to force
@@ -2012,22 +1901,8 @@ code_execution:
 # =============================================================================
 # The delegate_task tool spawns child agents with isolated context.
 # Supports single tasks and batch mode (default 3 parallel, configurable).
-delegation:
-  # Grados 2 y 3: el maestro delega en perfiles expertos; cada uno usa su
-  # propio modelo, credenciales, SOUL.md, skills y herramientas (CLIs).
-  backend: "profile_routes"
-  max_spawn_depth: 3
-  max_concurrent_children: 10
-  backends:
-    profile_routes:
-      profiles:
-        - name: codigo
-          description: "Codigo: implementa, refactoriza, ejecuta tests y lanza CLIs (opencode, kilo, claude, gh)."
-        - name: economia
-          description: "Economia y finanzas: hojas de calculo, presupuestos, analisis y notas."
-        - name: colegio
-          description: "Colegio: horario, tareas, Mikareno y study-platform. Aislado de lo personal."
-  # Strategy routing each delegate_task task: "default" = the keys below,
+delegation: {}
+  # backend: "default"                        # Strategy routing each delegate_task task: "default" = the keys below,
                                               # else the parent's route. model_map / profile_routes come from the
                                               # advanced-delegation plugin; a backend that is missing, disabled or
                                               # unavailable fails closed (tool error naming it; /delegation default or
@@ -2051,7 +1926,6 @@ delegation:
   #     profiles:                             # profile's subagents use ITS credentials, pool, SOUL.md and terminal policy.
   #       - name: coder
   #         description: "Writes and refactors code; runs tests."
-  max_iterations: 250                         # Max tool-calling turns per child (default: 250)
   # max_concurrent_children: 10               # Max parallel child agents per batch (default: 10, floor: 1, no ceiling).
                                               # WARNING: values above 10 multiply API cost linearly.
   # max_spawn_depth: 1                        # Delegation tree depth cap (range: 1-3, default: 1 = flat).
@@ -2572,7 +2446,18 @@ updates:
 #   # that expires mid-session. For a single provider whose token needs
 #   # re-minting during a session, use `providers.<name>.key_cmd` instead.
 
-# El router free-auto ya falla entre modelos cloud; esto es el respaldo local.
+# --- anadido 2026-11-20: cadena de fallback ---
+# Primario: nvidia/nemotron-3-ultra-550b-a55b:free (OpenRouter).
+# Fallback: el router llama.cpp local en 8004, si OpenRouter se agota o falla.
+fallback_providers:
+  - provider: "openrouter"
+    model: "nvidia/nemotron-3.5-super-vl:free"
+    base_url: "https://openrouter.ai/api/v1"
+  - provider: "custom"
+    model: "bonsai-9b"
+    base_url: "http://127.0.0.1:8004/v1"
+    api_key: "sk-local"
+
 # Servidor llama.cpp externo ya en marcha (router.ini) en :8004.
 # Permite que el cerebro local se detecte como "encendido" sin que Hermes lo gestione.
 local_runtime:
@@ -2593,15 +2478,13 @@ mcp_servers:
     keepalive_interval: 60
 
 tts:
-  provider: piper
-  keep_warm_seconds: 60
-  piper:
-    voice: es_ES-davefx-medium
-    voices_dir: /home/gabo/.local/share/piper
-    length_scale: 1.0
+  provider: edge
+  edge:
+    voice: es-ES-AlvaroNeural
 voice:
   auto_tts: false
   auto_tts_mode: voice_only
+  voice_chat_mode: chained
 auxiliary:
   free_only: true
   vision:
@@ -2609,8 +2492,8 @@ auxiliary:
     model: nvidia/nemotron-3.5-super-vl:free
     timeout: 60
   goal_judge:
-    provider: "custom:local"
-    model: deepseek-4.1
+    provider: llamacpp
+    model: bonsai-9b
     base_url: "http://127.0.0.1:8004/v1"
     api_key: sk-local
     timeout: 60
@@ -2621,9 +2504,11 @@ wake_word:
   sensitivity: 0.6
   surface: auto
   start_new_session: true
+_default_plugins_installed:
+  - google
+  - hermes-mobile-app-connector
+  - qqbot
+  - weixin
 
 # Avisos de ciclo de vida: silenciar el «♻️ Gateway online/restarted» en Telegram
 # (cada reinicio del gateway enviaba un mensaje extra al chat).
-platforms:
-  telegram:
-    gateway_restart_notification: false
