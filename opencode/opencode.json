@@ -1031,34 +1031,6 @@
           },
           "releaseDate": "2026-11-06"
         },
-        "meta/muse-ember-1.1:free": {
-          "name": "Meta: Muse Ember 1.1 (free)",
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text",
-              "image",
-              "video",
-              "audio"
-            ],
-            "output": [
-              "text"
-            ],
-            "reasoning": {
-              "supported": true,
-              "toggle": true
-            }
-          },
-          "limit": {
-            "context": 1048576,
-            "output": 524288
-          },
-          "cost": {
-            "input": 0,
-            "output": 0
-          },
-          "releaseDate": "2026-12-08"
-        },
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": {
           "name": "NVIDIA: Nemotron 3 Nano Omni (free)",
           "capabilities": {
@@ -1188,6 +1160,27 @@
             "output": 0
           },
           "releaseDate": "2026-12-02"
+        },
+        "scaledown/toolcall-fast:free": {
+          "name": "ScaleDown: Toolcall Fast (free)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 100000,
+            "output": 90000
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "releaseDate": "2026-12-15"
         },
         "scaledown/toolcall:free": {
           "name": "ScaleDown: Toolcall (free)",
