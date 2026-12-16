@@ -1,7 +1,7 @@
 {
   "catalog_name": "advanced-delegation",
   "repo": "https://github.com/NousResearch/hermes-official-plugins",
-  "sha": "610da681bc9d1ce86b7ce600ace33d3e614d09c9",
+  "sha": "a2cd37a61a887b9f82125be046bb7e096e349610",
   "tier": "official",
-  "installed_at": "2026-12-04T17:52:13Z"
+  "installed_at": "2026-12-16T02:13:48Z"
 }

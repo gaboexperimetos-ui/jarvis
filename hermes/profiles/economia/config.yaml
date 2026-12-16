@@ -7,7 +7,7 @@
 # Schema version of this file. The installers copy it to seed config.yaml, and
 # `hermes update` uses it to know which one-time migrations the file already
 # has. Hermes manages it: do not copy it into another config.
-_config_version: 54
+_config_version: 59
 
 # =============================================================================
 # Database Configuration
@@ -1903,7 +1903,7 @@ code_execution:
 # =============================================================================
 # The delegate_task tool spawns child agents with isolated context.
 # Supports single tasks and batch mode (default 3 parallel, configurable).
-delegation:
+delegation: {}
   # backend: "default"                        # Strategy routing each delegate_task task: "default" = the keys below,
                                               # else the parent's route. model_map / profile_routes come from the
                                               # advanced-delegation plugin; a backend that is missing, disabled or
@@ -1928,7 +1928,6 @@ delegation:
   #     profiles:                             # profile's subagents use ITS credentials, pool, SOUL.md and terminal policy.
   #       - name: coder
   #         description: "Writes and refactors code; runs tests."
-  max_iterations: 250                         # Max tool-calling turns per child (default: 250)
   # max_concurrent_children: 10               # Max parallel child agents per batch (default: 10, floor: 1, no ceiling).
                                               # WARNING: values above 10 multiply API cost linearly.
   # max_spawn_depth: 1                        # Delegation tree depth cap (range: 1-3, default: 1 = flat).
@@ -2490,6 +2489,7 @@ tts:
 voice:
   auto_tts: false
   auto_tts_mode: voice_only
+  voice_chat_mode: chained
 auxiliary:
   free_only: true
   vision:
@@ -2511,6 +2511,9 @@ wake_word:
   start_new_session: true
 _default_plugins_installed:
   - google
+  - hermes-mobile-app-connector
+  - qqbot
+  - weixin
 
 # Avisos de ciclo de vida: silenciar el «♻️ Gateway online/restarted» en Telegram
 # (cada reinicio del gateway enviaba un mensaje extra al chat).
