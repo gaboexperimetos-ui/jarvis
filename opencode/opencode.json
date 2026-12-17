@@ -183,6 +183,46 @@
             "input": 0,
             "output": 0
           }
+        },
+        "opus-4.6-9b-unc": {
+          "name": "Qwen3.5-9B Claude-4.6-Opus heretic (128K)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 131072,
+            "output": 16384
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "qwen3.6-9b-unc": {
+          "name": "Qwen3.6-9B heretic Q4 (80K)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 81920,
+            "output": 16384
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
         }
       }
     },
