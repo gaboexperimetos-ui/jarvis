@@ -11,6 +11,51 @@
     "checked_install": null
   },
   {
+    "name": "google",
+    "class": "catalog",
+    "current": "b39209a8450d8c67adcc25a6f988574574681da1",
+    "latest": "b39209a8450d8c67adcc25a6f988574574681da1",
+    "update_available": false,
+    "needs_fixing": null,
+    "min_hermes": ">=0.23.6",
+    "reason": "",
+    "checked_install": {
+      "source": "https://github.com/NousResearch/hermes-official-plugins#google",
+      "revision": "b39209a8450d8c67adcc25a6f988574574681da1",
+      "pinned": true
+    }
+  },
+  {
+    "name": "hermes-mobile-app-connector",
+    "class": "catalog",
+    "current": "b9edfe2e231aa896917703dc7c968cf51a7ac322",
+    "latest": "b9edfe2e231aa896917703dc7c968cf51a7ac322",
+    "update_available": false,
+    "needs_fixing": null,
+    "min_hermes": ">=0.23.6",
+    "reason": "",
+    "checked_install": {
+      "source": "https://github.com/NousResearch/hermes-official-plugins#hermes-mobile-app-connector",
+      "revision": "b9edfe2e231aa896917703dc7c968cf51a7ac322",
+      "pinned": true
+    }
+  },
+  {
+    "name": "qqbot",
+    "class": "catalog",
+    "current": "a2cd37a61a887b9f82125be046bb7e096e349610",
+    "latest": "a2cd37a61a887b9f82125be046bb7e096e349610",
+    "update_available": false,
+    "needs_fixing": null,
+    "min_hermes": ">=0.23.4",
+    "reason": "",
+    "checked_install": {
+      "source": "https://github.com/NousResearch/hermes-official-plugins#qqbot",
+      "revision": "a2cd37a61a887b9f82125be046bb7e096e349610",
+      "pinned": true
+    }
+  },
+  {
     "name": "vault-memory",
     "class": "manual",
     "current": null,
@@ -20,6 +65,21 @@
     "min_hermes": null,
     "reason": "no provenance; not auto-updatable",
     "checked_install": null
+  },
+  {
+    "name": "weixin",
+    "class": "catalog",
+    "current": "53b5b5b543e65c27c110bb985a7b36117d85274e",
+    "latest": "53b5b5b543e65c27c110bb985a7b36117d85274e",
+    "update_available": false,
+    "needs_fixing": null,
+    "min_hermes": ">=0.22.3",
+    "reason": "",
+    "checked_install": {
+      "source": "https://github.com/NousResearch/hermes-official-plugins#weixin",
+      "revision": "53b5b5b543e65c27c110bb985a7b36117d85274e",
+      "pinned": true
+    }
   },
   {
     "name": "whatsapp-triage",
