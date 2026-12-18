@@ -21,7 +21,7 @@
       "package": "/home/gabo/.config/opencode/plugins/loop",
       "options": {
         "judge": {
-          "providerID": "qwen35",
+          "providerID": "ia-local",
           "id": "deepseek-4.1"
         },
         "maxTurns": 500,
