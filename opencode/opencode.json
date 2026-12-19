@@ -742,6 +742,31 @@
           },
           "releaseDate": "2026-10-15"
         },
+        "prime-intellect/intellect-4:free": {
+          "name": "Prime Intellect: INTELLECT-4 (free)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "toggle": true
+            }
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 131072
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "releaseDate": "2026-12-19"
+        },
         "recursive/flint-v1.1:free": {
           "name": "Recursive: Flint 1.1 (free)",
           "capabilities": {
