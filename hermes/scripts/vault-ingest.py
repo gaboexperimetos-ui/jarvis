@@ -292,6 +292,19 @@ def parse_items(content: str) -> list[dict]:
 
 
 def call_llm(text: str) -> list[dict]:
+    last_err = None
+    for attempt in range(1, 4):
+        try:
+            return _call_llm_once(text)
+        except Exception as e:
+            last_err = e
+            log(f"modelo falló (intento {attempt}/3): {e}", echo=False)
+            if attempt < 3:
+                time.sleep(5 * attempt)
+    raise last_err
+
+
+def _call_llm_once(text: str) -> list[dict]:
     payload = {
         "model": MODEL,
         "messages": [

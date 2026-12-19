@@ -223,6 +223,26 @@
             "input": 0,
             "output": 0
           }
+        },
+        "qwen3.8-9b-unc": {
+          "name": "Qwen3.8-9B Distill heretic IQ3 (128K)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 131072,
+            "output": 16384
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
         }
       }
     },
